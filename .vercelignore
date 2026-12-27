@@ -1,0 +1,11 @@
+*.docx
+.local/
+.env*
+*.log
+*.key
+*.pem
+test-results/
+playwright-report/
+*.bundle
+*.dump
+*.zip

@@ -1,6 +1,7 @@
+import { requestSchema } from '../../src/schema';
 import { beforeAll, afterAll, describe, it, expect } from 'vitest';
 import { disposable, scoped, fixtureId } from '../../src/server/db';
-import { roles, permissions, requestSchema, visible, defaults, seasons } from '../../src/contracts';
+import { roles, permissions, visible, defaults, seasons } from '../../src/contracts';
 import { config } from '../../src/server/env';
 let db: Awaited<ReturnType<typeof disposable>>;
 beforeAll(async () => {

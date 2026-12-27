@@ -51,8 +51,14 @@ export async function limit(key: string, n: number, seconds: number) {
     check(hits <= n, 429);
   }
 }
+export function baseline() {
+  const blank = initial();
+  if (config().preview && process.env.PREVIEW_EXTRAS === 'true')
+    Object.assign(blank.flags, { events: true, kit: true, polling: true, play: true });
+  return blank;
+}
 export async function snapshot() {
-  return (await get<Snapshot>('public')) ?? initial();
+  return (await get<Snapshot>('public')) ?? baseline();
 }
 export async function challenge(token: string) {
   const c = config().remote;
@@ -100,7 +106,6 @@ export async function report() {
     if (!S.getClient())
       S.init({
         dsn: process.env.SENTRY_DSN,
-        sendDefaultPii: false,
         defaultIntegrations: false,
         beforeSend: (e) => ({
           type: e.type,

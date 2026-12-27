@@ -1,0 +1,88 @@
+import { requestSchema } from '../src/schema';
+import { build } from 'esbuild';
+import { mkdirSync, writeFileSync, copyFileSync, readdirSync, unlinkSync } from 'node:fs';
+import { renderToString } from 'react-dom/server';
+import { paths } from '../src/contracts';
+import { App } from '../src/App';
+import { z } from 'zod';
+async function generate() {
+  for (const d of ['.generated', 'public/build']) mkdirSync(d, { recursive: true });
+  for (const file of readdirSync('public/build'))
+    if (/^[\w-]+\.js$/.test(file)) unlinkSync('public/build/' + file);
+  const prod = process.env.APP_MODE === 'production' || process.env.VERCEL_ENV === 'production';
+  const result = await build({
+    entryPoints: { app: 'src/browser.tsx' },
+    bundle: true,
+    splitting: true,
+    outdir: 'public/build',
+    format: 'esm',
+    target: 'es2022',
+    jsx: 'automatic',
+    minify: true,
+    metafile: true,
+    define: { 'process.env.NODE_ENV': '"production"', __PRODUCTION__: String(prod) },
+    chunkNames: 'part-[hash]',
+  });
+  writeFileSync('.generated/meta.json', JSON.stringify(result.metafile.outputs));
+  const font = 'node_modules/@fontsource-variable/plus-jakarta-sans/';
+  copyFileSync(font + 'files/plus-jakarta-sans-latin-wght-normal.woff2', 'public/build/type.woff2');
+  copyFileSync(font + 'LICENSE', 'public/build/font-license.txt');
+  const names = [
+    'Home',
+    'Meet Hadilah',
+    'Agenda',
+    'Campus Voice',
+    'Quiz',
+    'Join In',
+    'Events',
+    'Privacy',
+    'Team',
+    'Opportunities',
+    'Vote Day',
+    'Share Kit',
+    'Private preview',
+  ];
+  const html = Object.fromEntries(
+    ([...paths, 'gate'] as const).map((path, i) => {
+      const gate = path === 'gate';
+      return [
+        path,
+        `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${names[i]} · Mama MUBS</title><meta name="description" content="Meet Hadilah Nanganda and share what matters to you on campus."><link rel="icon" href="/mark.svg"><link rel="preload" as="font" crossorigin href="/build/type.woff2" type="font/woff2"><link rel="stylesheet" href="/build/site.css"></head><body><div id="app" data-gate="${gate}">${renderToString(<App path={gate ? '/' : path} gate={gate} />)}</div><script type="module" src="/build/app.js"></script></body></html>`,
+      ];
+    }),
+  );
+  writeFileSync('.generated/pages.json', JSON.stringify(html));
+  const response = {
+    '200': { description: 'Accepted' },
+    '400': { description: 'Invalid input' },
+    '403': { description: 'Access denied' },
+    '429': { description: 'Wait before retrying' },
+    '503': { description: 'Unavailable' },
+  };
+  writeFileSync(
+    '.generated/openapi.json',
+    JSON.stringify(
+      {
+        openapi: '3.1.0',
+        info: { title: 'Mama MUBS', version: '0.1.0' },
+        paths: {
+          '/api/health': { get: { responses: response } },
+          '/api/state': { get: { responses: response } },
+          '/api/action': {
+            post: {
+              parameters: [{ name: 'x-csrf', in: 'header', required: true, schema: { type: 'string' } }],
+              requestBody: {
+                required: true,
+                content: { 'application/json': { schema: z.toJSONSchema(requestSchema) } },
+              },
+              responses: response,
+            },
+          },
+        },
+      },
+      null,
+      2,
+    ),
+  );
+}
+void generate();

@@ -15,17 +15,21 @@ const probes = read('HARDENING_PLAYBOOK.md')
   .split('\n')
   .flatMap((s, i) => (s.startsWith('- `L') ? [i + 1] : []));
 assert(probes.length === 299 && probes.every((n) => h.includes('#L' + n + ')')), 'Probe mapping');
-const entries = execFileSync('git', ['ls-files', '-z'], { encoding: 'utf8' }).split('\0').filter(Boolean);
+const entries = process.env.VERCEL
+  ? []
+  : execFileSync('git', ['ls-files', '-z'], { encoding: 'utf8' }).split('\0').filter(Boolean);
 const secret =
   /-----BEGIN (?:RSA |EC )?PRIVATE KEY-----|(?:ghp_|sk_live_|sb_secret_)[A-Za-z0-9_-]{20,}|postgres(?:ql)?:\/\/[^\s:]+:[^\s@]{8,}@/;
 for (const file of entries) {
   assert(!/(^|\/)\.env(?!\.example)|\.(pem|key|docx|dump)$/.test(file), 'private file');
   if (!file.endsWith('.woff2')) assert(!secret.test(read(file)), 'secret pattern in ' + file);
 }
-const history = execFileSync('git', ['log', '--all', '-p', '--no-ext-diff', '--format=%B'], {
-  encoding: 'utf8',
-  maxBuffer: 64 * 1024 * 1024,
-});
+const history = process.env.VERCEL
+  ? ''
+  : execFileSync('git', ['log', '--all', '-p', '--no-ext-diff', '--format=%B'], {
+      encoding: 'utf8',
+      maxBuffer: 64 * 1024 * 1024,
+    });
 assert(!secret.test(history), 'history needs review');
 const assets = readdirSync('public/build', { recursive: true }).filter((x) =>
   statSync('public/build/' + x).isFile(),
@@ -43,13 +47,29 @@ if (process.env.APP_MODE === 'production' || process.env.VERCEL_ENV === 'product
   );
   assert(
     !JSON.stringify(pages).includes('Sample fixture') &&
-      !assets.some((a) => a.includes('sample') || /Sample fixture/.test(read('public/build/' + a))),
+      !assets.some(
+        (a) =>
+          a.includes('sample') ||
+          /Sample fixture|Sample phone|Sample Volunteer|Sample · Local roles/.test(read('public/build/' + a)),
+      ),
     'Demo content in production',
   );
 }
 const bytes = (x) => gzipSync(x).length;
-const initial = assets.filter((a) => ['site.css', 'app.js', 'type.woff2'].includes(a));
-const js = bytes(readFileSync('public/build/app.js'));
-const home = initial.reduce((n, a) => n + bytes(readFileSync('public/build/' + a)), bytes(pages['/']));
+const outputs = JSON.parse(read('.generated/meta.json'));
+const scripts = new Set();
+function visit(file) {
+  if (scripts.has(file)) return;
+  scripts.add(file);
+  for (const imp of outputs[file].imports) if (imp.kind !== 'dynamic-import') visit(imp.path);
+}
+visit('public/build/app.js');
+const js = [...scripts].reduce((n, a) => n + bytes(readFileSync(a)), 0);
+const home = [
+  'public/build/type.woff2',
+  'public/build/site.css',
+  'public/voice.svg',
+  'public/mark.svg',
+].reduce((n, a) => n + bytes(readFileSync(a)), bytes(pages['/']) + js);
 console.log({ docs: rows.length, probes: probes.length, home, js });
 assert(home < 250000 && js < 120000, 'Compression budget');

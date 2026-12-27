@@ -1,6 +1,7 @@
+import { requestSchema } from '../schema';
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
-import { seasons, type Season, requestSchema, visible, permissions, initial } from '../contracts';
+import { seasons, type Season, visible, permissions } from '../contracts';
 import { config, sign, equal, trusted, Denied, check } from './env';
 import { challenge, login, identity, limit, snapshot, get, put, report } from './providers';
 import { dashboard, act } from './service';
@@ -61,6 +62,7 @@ export async function state(req: NextRequest) {
     let body: unknown = base;
     if (!base.locked) {
       const s = await snapshot();
+
       const season = c.campaign ? (simulation(req) ?? s.season) : 'pre-campaign';
       const f = visible(season, s.flags);
       const actor = req.nextUrl.searchParams.get('team') === '1' ? await who(req) : null;
@@ -115,7 +117,7 @@ export async function action(req: NextRequest) {
       ok = json({ ok: true }),
       id = sign('device:' + device);
     const ip = req.headers.get('x-vercel-forwarded-for') || 'local';
-    if (!c.local) await limit('net:' + sign(ip), 600, 60);
+    if (!c.local && ip !== 'local') await limit('net:' + sign(ip), 600, 60);
     const label = a.action === 'submit' ? a.kind : a.action;
     const loginAction = a.action === 'login' || a.action === 'unlock';
     await limit(
@@ -181,4 +183,3 @@ export async function page(req: NextRequest, html: string, gate: string, staff: 
     return new Response('Site unavailable', { status: 503, headers: privateHeaders });
   }
 }
-export { initial };

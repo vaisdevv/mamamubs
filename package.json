@@ -12,8 +12,8 @@
     "build": "pnpm assets && next build --webpack && node scripts/check.mjs",
     "start": "next start -H 127.0.0.1",
     "lint": "eslint src app tests scripts --max-warnings 0",
-    "format": "prettier --write src app scripts tests *.ts *.mjs",
-    "check": "prettier --check src app scripts tests *.ts *.mjs && pnpm lint && tsc --noEmit",
+    "format": "prettier --write src app scripts tests *.config.ts *.mjs",
+    "check": "prettier --check src app scripts tests *.config.ts *.mjs && pnpm lint && tsc --noEmit",
     "test": "vitest run tests/unit",
     "e2e": "playwright test",
     "verify": "pnpm build && pnpm check && pnpm test && pnpm e2e && pnpm audit --audit-level high"

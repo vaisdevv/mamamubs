@@ -1,5 +1,4 @@
 import {
-  initial,
   permissions,
   visible,
   type Team,
@@ -11,7 +10,7 @@ import {
 } from '../contracts';
 import { type Transaction, transaction, pollId } from './db';
 import { check, config } from './env';
-import { put } from './providers';
+import { baseline, put } from './providers';
 
 export async function dashboard(actor: string): Promise<Team> {
   return transaction(actor, async (db) => {
@@ -54,7 +53,7 @@ export async function dashboard(actor: string): Promise<Team> {
 
 async function settings(db: Transaction) {
   const c = (await db.rows<Pick<Snapshot, 'season' | 'flags'>>('select season,flags from settings'))[0];
-  return { season: c.season, flags: { ...initial().flags, ...c.flags } };
+  return { season: c.season, flags: { ...baseline().flags, ...c.flags } };
 }
 async function projection(db: Transaction): Promise<Snapshot> {
   const items = await db.rows<Item>(
