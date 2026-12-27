@@ -6,4 +6,9 @@ Open decisions are tracked in [P07](../registers/questions.md). See the [index](
 
 Record ID, observed behaviour, minimal synthetic reproduction, affected versions, expected invariant, impact, severity, owner, status, patch and retest. Do not put raw requests or secrets in this file. No initial certification. Treat blocked coverage in R47 as unknown.
 
+
+D01 · Closed locally. Dark mode animated foreground independently of background during navigation. Axe caught contrast loss. Removed the colour transition and retained the dark-mode navigation regression in journeys.spec.ts.
+
+D02 · Closed locally. Next regenerates next-env.d.ts with its own formatting. Scope Prettier to authored files. TypeScript continues to check generated declarations and app types. Clean checkout passed.
+
 Covers F-01–14, X-01–22, D-01–13.

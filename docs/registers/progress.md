@@ -23,4 +23,9 @@ Pinned toolchain, migration, server capabilities, validation and CI definition a
 
 Implemented the public hubs, optional activities, preview controls and five staff views. Nine local browser journeys passed after correcting a dark-mode contrast transition. Mobile supporter rehearsal uses reserved fictional contacts only. Later commitments, logistics, identity verification, outreach, live media and election workflows are incomplete or gated. Next run the clean checkout, bounded security checks, performance and load tests.
 
+
+## Phase 5 · Verification
+
+fa2f962 passed clean-clone pnpm verify, production sample exclusion, local access checks, 12 browser cases and 24 k6 reads. R47 records counts and gaps. No critical or high finding observed in the executed subset. Full hardening, external dependencies, actual phones and staging capacity remain unverified. Next complete the developer and client handoff.
+
 Covers F-01–14, X-01–22, D-01–13.
