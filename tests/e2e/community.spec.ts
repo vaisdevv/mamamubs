@@ -167,7 +167,18 @@ test.describe('broadcast rehearsal', () => {
     browser,
   }) => {
     await authenticate(page, 'Manager');
+    // Other season journeys deliberately leave the site in the after state.
+    await button(page, 'Publish').click();
+    await page.getByLabel('Site season').selectOption('after');
+    await page.getByRole('checkbox', { name: 'Live', exact: true }).check();
+    await button(page, 'Save settings').click();
+    await expect(page.getByRole('status')).toHaveText('Saved.');
     await button(page, 'Live studio').click();
+    await expect(page.getByText(/Enable Live in Publish/)).toBeVisible();
+    await expect(button(page, 'Preview camera')).toHaveCount(0);
+    await page.getByLabel('Site season').selectOption('campaign');
+    await button(page, 'Save settings').click();
+    await expect(button(page, 'Preview camera')).toBeVisible();
     await button(page, 'Preview camera').click();
     await page.getByLabel('Broadcast title').fill('Campus questions');
     await page.getByLabel('I have permission').check();
