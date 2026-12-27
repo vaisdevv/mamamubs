@@ -13,4 +13,9 @@ Created 61 indexed items, 49 product cases, capacity targets and decision record
 
 Mapped 79 catalogue modules and their 299 probe references, campaigns and release gates. Added S28, 08 and provider settings. Execution, provider configuration and independent review pending. Next build local controls.
 
+
+## Phase 3 · Foundation
+
+Pinned toolchain, migration, server capabilities, validation and CI definition added. Disposable PostgreSQL ran locally. Fifteen Vitest checks passed and pnpm audit reported no known vulnerabilities. No Docker, Supabase Auth, live Redis or WAF evidence. Full clean build, workflow and browser gates depend on the UI assets and are tracked through R47. Next implement the public and staff surfaces.
+
 Covers F-01–14, X-01–22, D-01–13.
