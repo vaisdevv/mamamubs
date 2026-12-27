@@ -10,7 +10,7 @@ import {
 } from '../contracts';
 import { type Transaction, transaction, pollId } from './db';
 import { check, config } from './env';
-import { baseline, put } from './providers';
+import { baseline, cacheProjection } from './providers';
 
 export async function dashboard(actor: string): Promise<Team> {
   return transaction(actor, async (db) => {
@@ -78,9 +78,17 @@ export async function act(a: Action, device: string, actor: string | null, simul
   const admin = ['review', 'publish', 'configure', 'withdraw'].includes(a.action);
   if (publicActions.includes(a.action)) check(c.writable, 403);
   const changed = ['vote', 'poll', 'review', 'publish', 'configure', 'withdraw'].includes(a.action);
+  let revision = 0;
   const next = await transaction(admin ? actor : null, async (db) => {
     const p = permissions(admin ? await db.role() : undefined);
     if (admin) check(a.action === 'configure' ? p.manage : p.edit);
+    if (changed) {
+      await db.rows('select pg_advisory_xact_lock(70123)');
+      const [stamp] = await db.rows<{ seq: string }>(
+        'select (extract(epoch from clock_timestamp())*1000000)::bigint::text as seq',
+      );
+      revision = Number(stamp.seq);
+    }
     const current = await settings(db),
       season = c.preview && simulate ? simulate : current.season;
     check(c.campaign || season === 'pre-campaign' || a.action === 'configure');
@@ -203,5 +211,5 @@ export async function act(a: Action, device: string, actor: string | null, simul
     }
     return changed ? projection(db) : null;
   });
-  if (next) await put('public', next);
+  if (next) await cacheProjection(next, revision);
 }

@@ -25,6 +25,39 @@ describe('database boundaries', () => {
       ).rows,
     ).toEqual([]);
   });
+  it('limits table privileges to the application allowlist', async () => {
+    const expected = {
+      SELECT:
+        'analytics_event audit_log feedback poll_vote post quiz_response rating reaction settings staff_user submission supporter',
+      INSERT:
+        'analytics_event audit_log feedback moderation_action poll_vote post quiz_response rating reaction receipt submission',
+      DELETE: '',
+      TRUNCATE: '',
+      UPDATE: '',
+    };
+    const result = await db.query<{ name: string; operation: keyof typeof expected }>(
+      `select c.relname as name,p.operation from pg_class c cross join unnest(array['SELECT','INSERT','DELETE','TRUNCATE','UPDATE']) p(operation) where relnamespace='campaign'::regnamespace and relkind='r' and has_table_privilege('mama_app',c.oid,p.operation)`,
+    );
+    for (const [op, names] of Object.entries(expected)) {
+      expect(
+        result.rows
+          .filter((r) => r.operation === op)
+          .map((r) => r.name)
+          .sort()
+          .join(' '),
+      ).toBe(names);
+    }
+    const columns = await db.query<{ item: string }>(
+      "select table_name||'.'||column_name as item from information_schema.column_privileges where table_schema='campaign' and grantee='mama_app' and privilege_type='UPDATE' order by item",
+    );
+    expect(columns.rows.map((c) => c.item)).toEqual([
+      'post.published',
+      'settings.flags',
+      'settings.season',
+      'submission.answer',
+      'submission.state',
+    ]);
+  });
   it('requires AAL2', async () => {
     await db.transaction(async (tx) => {
       await tx.exec(

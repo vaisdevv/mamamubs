@@ -179,12 +179,17 @@ function Publish({ team }: { team: Team }) {
             <small>
               Other restrictions still apply. Preview season overrides apply only in your browser.
             </small>
-            {Object.keys(defaults).map((k) => (
-              <label key={k} className="choice">
-                <input type="checkbox" name={k} defaultChecked={s.flags[k as keyof Flags]} />
-                {title(k)}
-              </label>
-            ))}
+            {Object.keys(defaults)
+              .filter(
+                (k) =>
+                  !['buddy', 'merch', 'live', 'ambassadors'].includes(k) && (k !== 'pledge' || s.contacts),
+              )
+              .map((k) => (
+                <label key={k} className="choice">
+                  <input type="checkbox" name={k} defaultChecked={s.flags[k as keyof Flags]} />
+                  {title(k)}
+                </label>
+              ))}
             <button className="btn" disabled={busy}>
               Save settings
             </button>

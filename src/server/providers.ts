@@ -57,6 +57,27 @@ export function baseline() {
     Object.assign(blank.flags, { events: true, kit: true, polling: true, play: true });
   return blank;
 }
+export async function cacheProjection(data: Snapshot, order: number) {
+  const remote = redis();
+  if (!remote) {
+    const revision = Number(memory.get('published-revision')?.value ?? 0);
+    if (order >= revision) {
+      memory.set('published-revision', { expires: Infinity, value: order });
+      await put('public', data);
+    }
+    return;
+  }
+  // Publish only the newest committed projection, even if HTTP requests finish out of order.
+  await remote.eval(
+    `local last=tonumber(redis.call('GET',KEYS[1]) or '0')
+ if tonumber(ARGV[1])>last then
+ redis.call('SET',KEYS[1],ARGV[1])
+ redis.call('SET',KEYS[2],ARGV[2])
+ return 1 end return 0`,
+    ['mubs:published-revision', 'mubs:public'],
+    [order, JSON.stringify(data)],
+  );
+}
 export async function snapshot() {
   return (await get<Snapshot>('public')) ?? baseline();
 }

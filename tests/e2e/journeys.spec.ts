@@ -163,3 +163,27 @@ test('preview protection, switcher and feedback on a phone', async ({ page }) =>
   await expect(page.getByText('Feedback · /agenda · after')).toBeVisible();
   await expect(page.getByText('Sample review note')).toBeVisible();
 });
+
+test('optional review activities and season ceilings', async ({ page }) => {
+  const base = 'http://127.0.0.1:3172';
+  await page.goto(base + '/events');
+  await page.getByLabel('Access code').fill(process.env.PREVIEW_CODE!);
+  await button(page, 'Open preview').click();
+  await button(page, 'Map view').click();
+  await expect(page.getByRole('img', { name: 'Sample venue plan' })).toBeVisible();
+  await page.goto(base + '/voice?tab=play');
+  await button(page, 'Business Administration').click();
+  await expect(page.getByText(/Correct · Business Administration/)).toBeVisible();
+  await page.getByRole('button', { name: /Wi-Fi and data · 0/ }).click();
+  await expect(page.getByRole('button', { name: /Wi-Fi and data · 1/ })).toBeVisible();
+  await page.goto(base + '/kit');
+  await expect(page.getByLabel('Choose a photo')).toBeVisible();
+  await page.getByLabel('Preview season').selectOption('polling-week');
+  await expect(page.getByRole('status').last()).toHaveText('Saved.');
+  await page.goto(base + '/vote-day');
+  await expect(page.getByText('Sample checklist')).toBeVisible();
+  await page.getByLabel('Preview season').selectOption('after');
+  await expect(page.getByText('Sample checklist')).toHaveCount(0);
+  await page.goto(base + '/quiz');
+  await expect(page.getByText('Quiz closed')).toBeVisible();
+});
