@@ -18,4 +18,12 @@ Proposed maximums subject to approval. Include derived records and caches in del
 
 Controller schedules daily expiry, reconciles row counts and processor confirmations, records exceptions with expiry and signs O60. Reapply erasures after restore before access. Deletion automation and backup expiry need proof.
 
+
+## Community extension · needs qualified review
+
+- Optional private profile fields include name, course, faculty, year, residence, phone, email and chosen interest. Record explicit adult confirmation and permission through the submission gate. Store the consent version and creation time. Access ends in 30 days. Require the scheduled purge and independent withdrawal process in COMMUNITY before activation. Screenshots, staff copying and retained backups require control.
+- Each chat post has a rotating daily alias and optional reference. Moderators view pending text. Only approved text appears in the shared seven-day feed. Enforce the existing RLS and moderation retention schedule on source rows. Reaction deduplication is pseudonymous. Reaction state expires after a seven-day inactivity period.
+- WebRTC network descriptions can contain personal network metadata. Keep them transient. The streaming provider processes playback and publication. Assess its regions, agreements, cost, retention and secondary recording settings. Operators must announce recording, obtain permission, control local clip storage and arrange captions and erasure. No automatic server-side archive.
+- Cache Storage is limited to the offline document and artwork. Separate tab state remembers guest entry. Dashboard pages, chat data and profile responses are never persisted by the worker.
+
 Covers F-04–06, D-07, D-12.

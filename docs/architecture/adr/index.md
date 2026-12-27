@@ -15,4 +15,6 @@ Open decisions are tracked in [P07](../../registers/questions.md). See the [inde
 - [ADR 9 · Messaging](9.md)
 - [ADR 10 · Compatibility](10.md)
 
+- [ADR 11 · Shared reads, chat and live media](11.md)
+
 Covers F-01–14, X-01–22, D-01–13.

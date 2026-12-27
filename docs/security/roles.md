@@ -26,4 +26,11 @@ The [Next.js Proxy](https://nextjs.org/docs/app/api-reference/file-conventions/p
 
 Use utils/supabase/server.ts with the request cookie store for server calls. The optional browser factory is for future public, explicitly permitted features only. No visitor page uses it. The strict CSP intentionally limits connections. Any browser data access would require a separate review of origin policy, grants and exposure. Never pass a staff refresh token to the browser helper. The trial application uses local PGlite roles even when public Supabase variables exist.
 
+
+## Community controls
+
+All visitors with site access can read the approved room and request playback. Writes need a signed device and CSRF proof. Chat and optional profile submission use the hosted challenge. Candidate, manager and publicity moderate. Candidate and manager alone control the live session. The current signed presenter session owns renewals and question selection. A second authorised manager may stop an active show. Staff scope and activity are checked on the server. Camera and microphone policy allows first-party use on /staff only.
+
+Candidate, manager and mobilisation may see unexpired profile details. Only an authenticated application transaction with the matching profile proof can replace or erase that record. Only the profile flow sets this proof. Never use the display alias to decide ownership. The browser holds no private profile copy. Verify revocation, collection switches, expiry and data transfer permissions before launch.
+
 Covers D-01–13.

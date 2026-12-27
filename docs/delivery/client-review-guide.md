@@ -12,7 +12,9 @@ Look for **Preview, sample content**. This is a rehearsal. Use made-up messages,
 4. In Campus Voice, try reporting an issue and asking a question. Nothing appears publicly without a moderator. A private message should stay private.
 5. Open Join In. Try the sample sign-up if it is shown. Explore the menu for dark mode and larger text.
 6. Use the season selector at the top. Campaign content needs your verified commitments. In polling week you may see a sample checklist. After polling you should see a thank you. Missing dates, photos and endorsements are intentional.
-7. Use Feedback on any page. Write what you expected, what you saw and what you would change. The team receives that page and season with your comment.
+7. In Chat choose Enter as a guest. Try linking to an agenda topic, using an emoji and playing Campus pairs. Ask a question using Q&A. A team member must review it before anyone else sees it. If a session is live, try Watch live or Audio only.
+8. Select Install app in the footer or open the menu and choose Add to home screen. Check the icon on your phone. The browser may ask you to use its Share menu instead.
+9. Use Feedback on any page. Write what you expected, what you saw and what you would change. The team receives that page and season with your comment.
 
 ## Decisions for our next discussion
 

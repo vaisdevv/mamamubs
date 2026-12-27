@@ -73,3 +73,5 @@ Additional references include [H](security/playbook-mapping.md) and [SETUP](SETU
 For the private walkthrough see [REVIEW](delivery/client-review-guide.md). The developer supplies the link only after the setup checks pass.
 
 [COVER](delivery/coverage.md) lists the availability and outstanding work for every product requirement.
+
+The community extension is covered by [operations and rehearsal](operations/community.md), [ADR 11](architecture/adr/11.md) and the [setup changes](SETUP-REQUIRED.md).

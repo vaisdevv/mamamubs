@@ -16,4 +16,8 @@ Install Chromium with pnpm exec playwright install chromium, then run pnpm verif
 
 ## Supabase
 
-Only NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY belong in the client configuration. The original checkout has these in an ignored local file. Clones need no keys for local tests. See [setup](docs/SETUP-REQUIRED.md) for the two migrations, isolated environments, remaining server settings and TOTP enrolment. [Staff session design](docs/security/roles.md) explains the server and browser helpers. Public pages do not query a database on arrival.
+Only NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY belong in the client configuration. The original checkout has these in an ignored local file. Clones need no keys for local tests. See [setup](docs/SETUP-REQUIRED.md) for the three migrations, isolated environments, remaining server settings and TOTP enrolment. [Staff session design](docs/security/roles.md) explains the server and browser helpers. Public pages do not query a database on arrival.
+
+## Community rehearsal
+
+Open /chat to enter as a guest. Try a reference, emoji, Q&A or Campus pairs. From a second browser session visit /staff as a local manager. Use Inbox to moderate or Live studio to preview a camera and start a rehearsal. Select Install app in the footer to see the home-screen options. See [community operations](docs/operations/community.md) for real deployment requirements and [the design](docs/architecture/adr/11.md) for load assumptions.

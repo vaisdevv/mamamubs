@@ -8,4 +8,7 @@ One record per change. Include UTC request, requester role, reason, IDs, before 
 
 CR-01 · Adopt F timing in place of M. Source B and F. Applies to all layers. Removes premature mobilisation. Validate with season tests. Editorial approval pending.
 
+
+CR-02 · Community extension. Add the general moderated room and questions, reactions, game, optional private profile, in-app live studio and home-screen installation. Live may support authorised informational use before the campaign. Keep electoral content restrictions, separate approval for collection and the after-season live ceiling. See COMMUNITY and ADR-11. Hosted release, controller and communications approvals pending.
+
 Covers F-01–14, X-01–22, D-01–13.

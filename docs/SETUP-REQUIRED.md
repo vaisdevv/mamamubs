@@ -14,7 +14,7 @@ For a local private walkthrough, start another shell with APP_MODE set to previe
 
 Record named owners and recovery holders in R49. Set a budget and regions before purchase. Create a private GitHub repository only after reviewing the local history. Keep the questionnaire off Git. Connect only a reviewed branch. Create a private review Vercel project and use its **Preview** environment for the review branch. Use a separate project and environment for production. A Vercel Production deployment refuses review mode, even in the review project. Prevent automatic promotion and disable unsolicited preview builds. Reserve a stable HTTPS preview alias for the review branch. Keep deployment protection on, arrange reviewer access and retain the app gate. See [Vercel protection](https://vercel.com/docs/deployment-protection).
 
-Use the existing project for the one environment the owner designates. Create the other Supabase project separately. Keep distinct Upstash Redis databases, Turnstile widgets and Sentry projects for review and production. Never share users, database logins, cache, codes, DSNs or signing material between them. Do not create messaging or streaming accounts for the initial preview. Set up an external uptime monitor only after the operator owns the endpoint. Configure these controls before the first invitation.
+Use the existing project for the one environment the owner designates. Create the other Supabase project separately. Keep distinct Upstash Redis databases, Turnstile widgets and Sentry projects for review and production. Never share users, database logins, cache, codes, DSNs or signing material between them. Messaging and streaming accounts are unnecessary for loopback rehearsal. A hosted broadcast needs its own approved Stream input. See [Community operations](operations/community.md). Set up an external uptime monitor only after the operator owns the endpoint. Configure these controls before the first invitation.
 
 ## 3. Account controls
 
@@ -30,10 +30,10 @@ Check that the selected database is empty of campaign tables and that mama_app i
 
 ~~~sh
 psql "service=mama_review_admin" -X -v ON_ERROR_STOP=1 -c "select current_database(),current_user"
-psql "service=mama_review_admin" -X -v ON_ERROR_STOP=1 --single-transaction -f supabase/migrations/20261227035750_campaign.sql -f supabase/migrations/20261227042914_poll_tally.sql
+psql "service=mama_review_admin" -X -v ON_ERROR_STOP=1 --single-transaction -f supabase/migrations/20261227035750_campaign.sql -f supabase/migrations/20261227042914_poll_tally.sql -f supabase/migrations/20261227044957_community.sql
 ~~~
 
-This ordered pair is for a new database and includes the only seed, role names and the pre-campaign settings row. No separate sample seed belongs on a hosted instance. Record both checksums in R44. Do not rerun applied migrations, reset existing data or mix manual application with an unbaselined CLI migration history. Inspect all grants, disable unused default grants in the project and keep campaign outside exposed schemas. In the administrator psql session use these statements for a **new** runtime identity and its interactive password prompt.
+This ordered set is for a new database and includes the only seed, role names and the pre-campaign settings row. No separate sample seed belongs on a hosted instance. Record all three checksums in R44. Do not rerun applied migrations, reset existing data or mix manual application with an unbaselined CLI migration history. Inspect all grants, disable unused default grants in the project and keep campaign outside exposed schemas. In the administrator psql session use these statements for a **new** runtime identity and its interactive password prompt.
 
 ~~~sql
 create role mama_runtime login noinherit nosuperuser nocreatedb nocreaterole nobypassrls;
@@ -43,9 +43,11 @@ select count(*) from pg_class where relnamespace = 'campaign'::regnamespace and 
 select season, flags from campaign.settings;
 ~~~
 
-If using the Supabase SQL Editor instead of psql, inspect and execute the entire [campaign schema](../supabase/migrations/20261227035750_campaign.sql) then [poll tally](../supabase/migrations/20261227042914_poll_tally.sql) once, in that order, in the selected empty project. The interactive backslash commands in this guide require psql. Never enter a password in the SQL Editor history. Do not use both migration paths.
+If using the Supabase SQL Editor instead of psql, inspect and execute the entire [campaign schema](../supabase/migrations/20261227035750_campaign.sql) then [poll tally](../supabase/migrations/20261227042914_poll_tally.sql) and [community](../supabase/migrations/20261227044957_community.sql) once, in that order, in the selected empty project. The interactive backslash commands in this guide require psql. Never enter a password in the SQL Editor history. Do not use both migration paths.
 
-Expect 34 RLS tables and pre-campaign with empty override settings. Confirm the runtime login can SET LOCAL ROLE mama_app within a transaction, cannot alter schema, cannot set any administrative role and cannot use unrelated project tables. The web server is the trusted issuer of SQL request identity. Never give its login to a browser. Validate transaction pooling, root certificate trust, query timeouts and RLS on the actual project.
+If the first two migrations have already been applied, verify their checksums in R44, take a backup, check that the existing submission constraints match and apply only the community migration inside a transaction. Review the new column and profile policies before running the new application. Re-save the intended season and switches in Publish to populate both cache entries.
+
+Expect 35 RLS tables and pre-campaign with empty override settings. Confirm the runtime login can SET LOCAL ROLE mama_app within a transaction, cannot alter schema, cannot set any administrative role and cannot use unrelated project tables. The web server is the trusted issuer of SQL request identity. Never give its login to a browser. Validate transaction pooling, root certificate trust, query timeouts and RLS on the actual project.
 
 Create named verified staff users via Authentication → Users. Before granting any role, complete TOTP enrolment for that account in a controlled Supabase onboarding client. Sign in, call [mfa.enroll](https://supabase.com/docs/reference/javascript/auth-mfa-enroll) with factorType totp, let that user scan the returned QR privately and verify one fresh authenticator code using mfa.challengeAndVerify. Sign out and retest. No secrets, QR images or recovery codes go in this repo. The website handles subsequent password and authenticator sign-ins. The initial enrolment UI is external and not supplied. Do not grant a role based on email, user metadata or display name.
 
@@ -80,7 +82,11 @@ Use Vercel Settings → Environment Variables, explicitly scoped to the right pr
 |SENTRY_DSN|[Sentry Node project](https://docs.sentry.io/platforms/javascript/guides/node/) → Client Keys. Enable inbound scrubbing. Disable body and personal data capture. Route error spikes to the operator.|
 |ALLOW_SUBMISSIONS|false until moderation staffing, approved notice and data obligations are resolved. True only with reviewed permission for anonymous writes or an authorised fictional review exercise. Feedback is a separate review-only action.|
 |ALLOW_CAMPAIGN|false for public launch. Set true only after written clearance for subsequent seasons.|
-|LOCAL_CONTACT_DEMO|false or absent on all deployments. Local-only test accepts fictional Sample names and reserved +1 202 555 01xx numbers. There is no production contact switch.|
+|LOCAL_CONTACT_DEMO|false or absent on all deployments. Local-only test accepts fictional Sample names and reserved +1 202 555 01xx numbers. This does not enable any chat profile collection.|
+|ROOM_CONSENT_VERSION|Leave blank. After qualified review, use the approved notice identifier of 2–40 letters, digits, dots or hyphens.|
+|ROOM_REGISTRATION_APPROVED|Keep false until the responsible controller records registration and approval. All profile fields stay optional. Hosted profiles require both approvals and ALLOW_SUBMISSIONS, and never run in review.|
+|STREAM_WHIP_URL|Server secret from Cloudflare Stream → Live Inputs → Broadcast → WebRTC publish URL. Use only the exact endpoint for the approved input.|
+|STREAM_WHEP_URL|Server-side playback URL from the same input’s Playback → WebRTC tab. No provider URL is returned to viewers. Enable Live in Publish only after approval. See [the studio runbook](operations/community.md).|
 
 ## 6. Build, inspect and release the review branch
 

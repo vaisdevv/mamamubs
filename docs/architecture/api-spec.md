@@ -25,4 +25,18 @@ Generate .generated/openapi.json with pnpm assets. The source of request types i
 
 GET /api/state?team=1 also resolves a current staff identity before including role-specific results. GET without that query never queries staff. Empty or expired sessions must not grant rights. Known codes additionally include 415 for non-JSON. Payloads return ok on acknowledgement or a generic error. No arbitrary IDs, columns, arbitrary redirects or SQL expressions are accepted as filter syntax.
 
+
+## Community extension
+
+|Route or action|Authorisation and contract|Limit or result|
+|---|---|---|
+|GET /api/room|Site access, no account. Only active broadcast metadata, approved conversation and counts.|40 messages, seven days. Strong ETag and 304. Production edge TTL four seconds. Preview private.|
+|chat|Anonymous signed device, CSRF, approved writes and hosted challenge. Body, question boolean, exact known reference or empty string.|1–360 characters, eight attempts per device per minute. Pending until review.|
+|profile|Challenge on hosted, explicit age and consent booleans, one or more allowed fields. Server checks approvals.|Three saves per minute. No profile identifier on messages.|
+|eraseProfile|CSRF and same signed device. Remains available during posting pause.|Deletes the associated profile only.|
+|react|CSRF and device. Published message UUID and one of five allowed emoji.|30 per minute, one count per symbol, device and message.|
+|POST /api/live|Site access, CSRF and origin. JSON under 36,000 bytes. Signed staff session and management role for controls. No-store.|Publish or watch session descriptions capped at 28,000 characters. 8 starts or joins per device per minute and 12 heartbeats per minute.|
+
+Studio commands are start, beat, focus and stop. The guest command is watch. Local-only pending and answer exchange descriptions for the rehearsal. Server-side endpoints accept only the configured customer origin and WHIP/WHEP path pair. Duplicate starts return conflict. No ICE negotiation data, remote stream location or admin binding belongs in analytics, logs or cacheable responses. See [ADR 11](adr/11.md).
+
 Covers F-04–06, F-11, D-12.

@@ -30,7 +30,7 @@ Local describes a working path in this repository. Partial marks a subset. Gated
 |X-08|Stickers|Missing|No deliverable.|Sticker assets need approval.|
 |X-09|Print kit|Partial|Local browser print from the frame screen.|No approved downloadable poster set.|
 |X-10|Endorsements|Gated|Consent reference and expiry scoped, filterable quotes.|No permission collection UI.|
-|X-11|Debate|Partial|Structured events can list a debate.|No live playback or reminders.|
+|X-11|Debate|Partial|Structured events can list a debate.|Live playback is in Chat. No debate reminders.|
 |X-12|Groups|Gated|Audience selector in commitments.|Awaiting approved groups.|
 |X-13|Opportunities|Partial|Direct address, publishing and cross-links.|No automatic expiry check for posts.|
 |X-14|Trivia|Local|Re-playable trivia example using supplied course.|No trivia library or scheduler.|
@@ -38,17 +38,17 @@ Local describes a working path in this repository. Partial marks a subset. Gated
 |X-16|Merch|Schema|Merch request table.|No request workflow or clearance.|
 |X-17|Digest|Fake|Mail and SMS simulation ports.|No subscriptions or sends.|
 |X-18|Buddy|Missing|Off.|No friend reminders or contacts.|
-|X-19|Live hour|Fake|Video port returns no playback source.|No stream integration or event orchestration.|
+|X-19|Live hour|Local|In-app studio, viewer, moderated Q&A, audio only and device recording. Managed WHIP and WHEP adapter.|Hosted input, distribution and real devices unverified.|
 |X-20|Accessibility|Local|Text, contrast, dark and low-data preferences.|Manual assistive technology testing outstanding.|
 |X-21|Journal|Partial|Publish and withdraw short text posts.|No media playback or verified comments.|
-|X-22|Optional sections|Partial|Private option and neutral thanks.|No profiles, club pages or voice notes.|
+|X-22|Optional sections|Partial|Private option and neutral thanks.|Private chat profiles are separate. No team profiles, club pages or voice notes.|
 |D-01|Heatmap|Partial|Counts by topic.|No faculty, year or campus heatmap.|
 |D-02|Sources|Local|Opt-in source counts.|No social-channel integrations.|
 |D-03|Questions|Local|Queue and human responses.|Drafts live only in form state.|
 |D-04|Election day|Schema|Self-report relation.|No election-day list.|
 |D-05|Morning summary|Partial|On-screen pending summary.|No email scheduler.|
 |D-06|Funnel|Partial|Optional start, completion and source counts.|No linked tracking funnel.|
-|D-07|People|Partial|Authorised roster for fictional fixtures only.|No broadcasts or real intake.|
+|D-07|People|Partial|Authorised roster and consent-gated optional chat details.|No live contact collection verified or scheduled outreach.|
 |D-08|Gap|Missing|Off.|No approved goal or gap calculation.|
 |D-09|Tasks|Schema|Task relation.|No assignment UI.|
 |D-10|Calendar|Partial|Journal authoring.|No scheduling interface.|
