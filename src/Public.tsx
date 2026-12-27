@@ -215,6 +215,16 @@ function Home() {
           </a>
         )}
       </section>
+      {s.flags.chat && (
+        <a href="/chat" className="chat-link between">
+          <MessagesSquare />
+          <div>
+            <h2>Campus chat</h2>
+            <p>Join the conversation, react or play a round of Campus pairs.</p>
+          </div>
+          <ArrowUpRight />
+        </a>
+      )}
       <Journal home />
       {s.posts.some((p) => p.category === 'opportunity') && (
         <a className="btn" href="/opportunities">
@@ -380,6 +390,12 @@ function Voice() {
         {tab === 'Ask' ? 'Ask Hadilah' : tab === 'Play' ? 'Campus play' : 'Fix My Campus'}
       </Heading>
       <nav className="row filters" aria-label="Campus Voice sections">
+        {s.flags.chat && (
+          <a href="/chat" className="soft">
+            <MessagesSquare />
+            Chat
+          </a>
+        )}
         {tabs.map((t) => (
           <a
             key={t}
@@ -420,7 +436,7 @@ function Voice() {
   );
 }
 export function Public() {
-  const { path } = useSite();
+  const { path, send, busy } = useSite();
   if (path === '/') return <Home />;
   if (path === '/meet')
     return (
@@ -473,6 +489,29 @@ export function Public() {
             publish them unless marked private. We use a device identifier to limit abuse. Please submit only
             respectful material you have permission to share.
           </p>
+          <h3>Campus chat and live sessions</h3>
+          <p>
+            Anyone with site access can read approved messages and team replies. Use your assigned alias and
+            leave out personal details. Reactions are counted per device. Optional private profiles are
+            separate from chat. Only authorised People staff can use shared details to understand
+            participation and follow up on your selected topic. You can remove the profile from this browser
+            under My details. Access expires after 30 days.
+          </p>
+          <p>
+            Video starts when you choose to watch. A streaming provider may process network and playback
+            information. Watching does not use your camera or microphone. Presenters can choose to save clips
+            on their device.
+          </p>
+          <details>
+            <summary>Remove private chat details</summary>
+            <p>
+              Erase the optional profile submitted from this browser. This keeps anonymous messages and
+              reactions intact.
+            </p>
+            <button className="soft" disabled={busy} onClick={() => send({ action: 'eraseProfile' })}>
+              Remove my private details
+            </button>
+          </details>
           <h3>Review status</h3>
           <p>
             Draft notice awaiting qualified review. Public collection requires approved controller details,

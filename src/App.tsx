@@ -1,3 +1,4 @@
+import { Install } from './Install';
 import { lazy, Suspense, useEffect, useState, useRef } from 'react';
 import {
   ArrowUpRight,
@@ -15,6 +16,7 @@ import {
 import { initial, visible, type Path, type State, seasons, type Season } from './contracts';
 import { Context, Fields, title, type Command } from './ui';
 import { Public } from './Public';
+const Chat = lazy(() => import('./Chat'));
 const Quiz = lazy(() => import('./Quiz'));
 const Staff = lazy(() => import('./Staff'));
 const Kit = lazy(() => import('./Kit'));
@@ -97,6 +99,7 @@ function Navigation({ s, path }: { s: State; path: Path }) {
     ['/agenda', 'Agenda'],
     ['/voice', 'Campus Voice'],
   ];
+  if (s.flags.chat || s.broadcast) links.push(['/chat', s.broadcast ? 'Live chat' : 'Chat']);
   if (s.flags.events && (s.preview || s.editorial?.sessions.length)) links.push(['/events', 'Events']);
   const nav = ([href, label]: [string, string]) => (
     <a key={href} href={href} aria-current={path === href ? 'page' : undefined}>
@@ -129,7 +132,7 @@ function Navigation({ s, path }: { s: State; path: Path }) {
           </div>
         </div>
       </header>
-      <dialog ref={dialog}>
+      <dialog id="site-menu" ref={dialog}>
         <div className="between">
           <strong>Menu</strong>
           <button aria-label="Close menu" onClick={() => dialog.current?.close()}>
@@ -142,6 +145,7 @@ function Navigation({ s, path }: { s: State; path: Path }) {
           {nav(['/join', 'Join In'])}
           {nav(['/privacy', 'Privacy & terms'])}
         </nav>
+        <Install />
         <Preferences />
       </dialog>
       <nav className="bottom" aria-label="Phone">
@@ -274,6 +278,8 @@ export function App({ path, gate }: { path: Path; gate: boolean }) {
         'login',
         'unlock',
         'submit',
+        'chat',
+        'profile',
         'vote',
         'feedback',
         'interest',
@@ -305,11 +311,15 @@ export function App({ path, gate }: { path: Path; gate: boolean }) {
         location.reload();
         return true;
       }
-      await refresh();
+      if (a.action === 'react') return true;
+      if (!['chat', 'profile', 'eraseProfile'].includes(a.action)) await refresh();
       say(
         (
           {
             submit: 'Sent for review.',
+            chat: 'Sent for review.',
+            profile: 'Private details saved.',
+            eraseProfile: 'Private details removed.',
             vote: 'Upvote saved.',
             feedback: 'Thank you for your feedback.',
             interest: 'Interest shared anonymously.',
@@ -408,11 +418,18 @@ export function App({ path, gate }: { path: Path; gate: boolean }) {
               Welcome from the {source === 'lecture' ? 'lecture rooms' : 'canteen'}.
             </aside>
           )}
+          {s.broadcast && path !== '/staff' && path !== '/chat' && (
+            <a href="/chat" className="live-link">
+              Live now · {s.broadcast.title} <MoveRight />
+            </a>
+          )}
           <main id="main" className="wrap" tabIndex={-1}>
             <Suspense fallback={<p role="status">Loading…</p>}>
-              {['/staff', '/quiz', '/kit'].includes(path) ? (
+              {['/staff', '/quiz', '/kit', '/chat'].includes(path) ? (
                 !ready ? (
                   <p role="status">Loading…</p>
+                ) : path === '/chat' ? (
+                  <Chat />
                 ) : path === '/staff' ? (
                   <Staff />
                 ) : path === '/kit' ? (
@@ -429,6 +446,23 @@ export function App({ path, gate }: { path: Path; gate: boolean }) {
             <div className="wrap between">
               <Wordmark />
               <p>Independent student campaign · Nakawa</p>
+              <button
+                type="button"
+                className="textlink"
+                onClick={() => {
+                  const menu = document.querySelector<HTMLDialogElement>('#site-menu');
+                  if (menu) {
+                    menu.showModal();
+                    const section = menu.querySelector<HTMLDetailsElement>('.install');
+                    if (section) {
+                      section.open = true;
+                      section.scrollIntoView({ block: 'center' });
+                    }
+                  }
+                }}
+              >
+                Install app
+              </button>
               <a href="/privacy">Privacy &amp; terms</a>
             </div>
           </footer>

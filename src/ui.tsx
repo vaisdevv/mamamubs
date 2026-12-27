@@ -18,6 +18,7 @@ export function Fields(e: FormEvent<HTMLFormElement>) {
 }
 export const title = (s: string) => s.replace(/-/g, ' ').replace(/^\w/, (c) => c.toUpperCase());
 export function Share({ href, label }: { href: string; label: string }) {
+  const { s } = useSite();
   const [open, set] = useState(false),
     [copied, copy] = useState(false);
   const url = typeof window === 'undefined' ? '' : new URL(href, location.origin).href;
@@ -28,6 +29,11 @@ export function Share({ href, label }: { href: string; label: string }) {
       </button>
       {open && (
         <div className="shareBox">
+          {s.flags.chat && href !== '/chat' && (
+            <a className="textlink" href={'/chat?ref=' + encodeURIComponent(href)}>
+              Discuss in chat
+            </a>
+          )}
           <input aria-label="Public link" readOnly value={url} onFocus={(e) => e.target.select()} />
           <button
             onClick={async () => {

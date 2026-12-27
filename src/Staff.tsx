@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { useSite, Fields, Heading, title, Empty } from './ui';
 import {
   roles,
@@ -10,6 +10,7 @@ import {
   type Team,
   type Item,
 } from './contracts';
+const Studio = lazy(() => import('./Studio'));
 declare const __PRODUCTION__: boolean;
 function Login() {
   const { s, busy, send } = useSite();
@@ -71,9 +72,11 @@ function Review({ item }: { item: Item }) {
   return (
     <article className="panel">
       <strong className="label">
+        {item.alias && 'Student ' + item.alias + ' · '}
         {item.kind} · {item.topic} · {item.private ? 'Private' : item.state}
       </strong>
       <h3>{item.body}</h3>
+      {item.reference && <small>Reference · {item.reference}</small>}
       {!item.private && item.state === 'pending' && (
         <label>
           Reviewed response
@@ -180,10 +183,7 @@ function Publish({ team }: { team: Team }) {
               Other restrictions still apply. Preview season overrides apply only in your browser.
             </small>
             {Object.keys(defaults)
-              .filter(
-                (k) =>
-                  !['buddy', 'merch', 'live', 'ambassadors'].includes(k) && (k !== 'pledge' || s.contacts),
-              )
+              .filter((k) => !['buddy', 'merch', 'ambassadors'].includes(k) && (k !== 'pledge' || s.contacts))
               .map((k) => (
                 <label key={k} className="choice">
                   <input type="checkbox" name={k} defaultChecked={s.flags[k as keyof Flags]} />
@@ -212,6 +212,8 @@ export default function Staff() {
   const { s, busy, send, refresh } = useSite(),
     t = s.team;
   const [active, select] = useState('');
+  const [queue, filter] = useState('All');
+  const [studio, open] = useState(false);
   if (!t) return <Login />;
   const { views } = permissions(t.role),
     current = views.find((v) => v === active) || views[0];
@@ -221,6 +223,11 @@ export default function Staff() {
       <div className="between">
         <Heading eyebrow={'Team · ' + t.role}>{current}</Heading>
         <div className="row">
+          {permissions(t.role).manage && (
+            <button className="btn" aria-expanded={studio} onClick={() => open(!studio)}>
+              {studio ? 'Close studio' : 'Live studio'}
+            </button>
+          )}
           <button className="soft" onClick={() => refresh()}>
             Refresh
           </button>
@@ -229,6 +236,11 @@ export default function Staff() {
           </button>
         </div>
       </div>
+      {studio && permissions(t.role).manage && (
+        <Suspense fallback={<p>Loading studio…</p>}>
+          <Studio />
+        </Suspense>
+      )}
       <nav className="row filters" aria-label="Team">
         {views.map((v) => (
           <button key={v} className="soft" aria-pressed={current === v} onClick={() => select(v)}>
@@ -265,9 +277,32 @@ export default function Staff() {
       {current === 'Inbox' && (
         <>
           {!t.inbox.length && <Empty>No messages to review.</Empty>}
-          {t.inbox.map((item) => (
-            <Review key={item.id} item={item} />
-          ))}
+          {t.inbox.length > 0 && (
+            <div className="row filters" aria-label="Inbox filters">
+              {['All', 'Pending', 'Chat', 'Live questions', 'Published'].map((label) => (
+                <button
+                  key={label}
+                  className="soft"
+                  aria-pressed={queue === label}
+                  onClick={() => filter(label)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          )}
+          {t.inbox
+            .filter(
+              (item) =>
+                queue === 'All' ||
+                (queue === 'Chat' && item.kind === 'chat') ||
+                (queue === 'Pending' && item.state === 'pending') ||
+                (queue === 'Published' && item.state === 'published') ||
+                (queue === 'Live questions' && item.kind === 'chat' && item.topic === 'Q&A'),
+            )
+            .map((item) => (
+              <Review key={item.id} item={item} />
+            ))}
           {t.feedback.map((v, i) => (
             <article className="panel" key={i}>
               <h3>
@@ -280,6 +315,25 @@ export default function Staff() {
       )}
       {current === 'People' && (
         <>
+          {t.profiles.length > 0 && (
+            <article className="panel">
+              <h2>Optional chat profiles</h2>
+              <small>
+                Private · Shared voluntarily for participation insight and follow-up only. Up to 100 recent
+                entries.
+              </small>
+              {t.profiles.map(({ details }, i) => (
+                <dl key={i}>
+                  {Object.entries(details).map(([field, value]) => (
+                    <div key={field}>
+                      <dt>{title(field)}</dt>
+                      <dd>{value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              ))}
+            </article>
+          )}
           {t.people.length ? (
             t.people.map((p) => (
               <div key={p.phone} className="panel">
@@ -287,7 +341,7 @@ export default function Staff() {
               </div>
             ))
           ) : (
-            <Empty>No registrations. Public contact collection is off.</Empty>
+            <Empty>No supporter registrations.</Empty>
           )}
         </>
       )}

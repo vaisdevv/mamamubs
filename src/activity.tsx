@@ -186,7 +186,7 @@ export function Activity() {
         <Heading eyebrow="Campus Voice">Opportunities</Heading>
         {posts.length ? (
           posts.map((p) => (
-            <article key={p.id} className="panel">
+            <article key={p.id} className="panel" id={'post-' + p.id}>
               <h2>{p.title}</h2>
               <p>{p.body}</p>
             </article>

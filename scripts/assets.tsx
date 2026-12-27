@@ -41,6 +41,7 @@ async function generate() {
     'Opportunities',
     'Vote Day',
     'Share Kit',
+    'Campus chat',
     'Private preview',
   ];
   const html = Object.fromEntries(
@@ -48,7 +49,7 @@ async function generate() {
       const gate = path === 'gate';
       return [
         path,
-        `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${names[i]} · Mama MUBS</title><meta name="description" content="Meet Hadilah Nanganda and share what matters to you on campus."><link rel="icon" href="/mark.svg"><link rel="preload" as="font" crossorigin href="/build/type.woff2" type="font/woff2"><link rel="stylesheet" href="/build/site.css"></head><body><div id="app" data-gate="${gate}">${renderToString(<App path={gate ? '/' : path} gate={gate} />)}</div><script type="module" src="/build/app.js"></script></body></html>`,
+        `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${names[i]} · Mama MUBS</title><meta name="description" content="Meet Hadilah Nanganda and share what matters to you on campus."><link rel="icon" href="/mark.svg"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#ff842e"><link rel="apple-touch-icon" sizes="180x180" href="/app-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="preload" as="font" crossorigin href="/build/type.woff2" type="font/woff2"><link rel="stylesheet" href="/build/site.css"></head><body><div id="app" data-gate="${gate}">${renderToString(<App path={gate ? '/' : path} gate={gate} />)}</div><script type="module" src="/build/app.js"></script></body></html>`,
       ];
     }),
   );
@@ -68,6 +69,8 @@ async function generate() {
         info: { title: 'Mama MUBS', version: '0.1.0' },
         paths: {
           '/api/health': { get: { responses: response } },
+          '/api/room': { get: { responses: response } },
+          '/api/live': { post: { responses: response } },
           '/api/state': { get: { responses: response } },
           '/api/action': {
             post: {

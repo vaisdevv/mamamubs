@@ -17,7 +17,7 @@ const config: NextConfig = {
       {
         source: '/:path*',
         headers: Object.entries({
-          'Content-Security-Policy': `default-src 'none'; script-src 'self' ${challenge}; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' ${challenge}; frame-src ${challenge}; frame-ancestors 'none'; object-src 'none'; form-action 'self'; base-uri 'none'`,
+          'Content-Security-Policy': `default-src 'none'; manifest-src 'self'; media-src 'self' blob:; worker-src 'self'; script-src 'self' ${challenge}; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' ${challenge}; frame-src ${challenge}; frame-ancestors 'none'; object-src 'none'; form-action 'self'; base-uri 'none'`,
           'Referrer-Policy': 'no-referrer',
           'X-Content-Type-Options': 'nosniff',
           'X-Frame-Options': 'DENY',
@@ -25,6 +25,15 @@ const config: NextConfig = {
           'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=()',
           ...(process.env.APP_MODE === 'preview' ? { 'X-Robots-Tag': 'noindex, nofollow, noarchive' } : {}),
         }).map(([key, value]) => ({ key, value })),
+      },
+      {
+        source: '/staff',
+        headers: [
+          {
+            key: 'Permissions-Policy',
+            value: 'camera=(self), microphone=(self), geolocation=(), payment=()',
+          },
+        ],
       },
     ];
   },
