@@ -9,7 +9,7 @@ Open decisions are tracked in [P07](../registers/questions.md). See the [index](
 Created 61 indexed items, 49 product cases, capacity targets and decision records. Checked list against paths. Legal and owner approval remain open. Next map H and complete security controls.
 
 
-## Phase 2 ? Security design
+## Phase 2 · Security design
 
 Mapped 79 catalogue modules and their 299 probe references, campaigns and release gates. Added S28, 08 and provider settings. Execution, provider configuration and independent review pending. Next build local controls.
 
@@ -17,5 +17,10 @@ Mapped 79 catalogue modules and their 299 probe references, campaigns and releas
 ## Phase 3 · Foundation
 
 Pinned toolchain, migration, server capabilities, validation and CI definition added. Disposable PostgreSQL ran locally. Fifteen Vitest checks passed and pnpm audit reported no known vulnerabilities. No Docker, Supabase Auth, live Redis or WAF evidence. Full clean build, workflow and browser gates depend on the UI assets and are tracked through R47. Next implement the public and staff surfaces.
+
+
+## Phase 4 · Product
+
+Implemented the public hubs, optional activities, preview controls and five staff views. Nine local browser journeys passed after correcting a dark-mode contrast transition. Mobile supporter rehearsal uses reserved fictional contacts only. Later commitments, logistics, identity verification, outreach, live media and election workflows are incomplete or gated. Next run the clean checkout, bounded security checks, performance and load tests.
 
 Covers F-01–14, X-01–22, D-01–13.
