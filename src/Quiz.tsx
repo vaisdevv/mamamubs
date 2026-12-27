@@ -59,6 +59,12 @@ export default function Quiz() {
       {i === 10 ? (
         <>
           <h1>Your interests</h1>
+          {s.editorial?.answers && (
+            <p>
+              You and Hadilah agree on {answers.filter((v, i) => s.editorial?.answers?.[i] === v).length} of
+              10.
+            </p>
+          )}
           <p>{picks.length ? picks.join(' · ') : 'No strong preference. Explore all the topics.'}</p>
           <p>Your answers stay on this device. You can choose to send one interest anonymously.</p>
           {picks[0] && s.writable && (

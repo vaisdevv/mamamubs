@@ -1,3 +1,4 @@
+import '../src/server/editorial';
 import { requestSchema } from '../src/schema';
 import { build } from 'esbuild';
 import { mkdirSync, writeFileSync, copyFileSync, readdirSync, unlinkSync } from 'node:fs';

@@ -1,3 +1,4 @@
+import { editorial } from './editorial';
 import { requestSchema } from '../schema';
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
@@ -72,6 +73,7 @@ export async function state(req: NextRequest) {
         ...s,
         season,
         team,
+        editorial: editorial(season, s.flags),
         flags: team && permissions(team.role).manage ? s.flags : f,
         items: s.items.filter((i) => (i.kind === 'issue' ? f.issues : f.ask)),
         posts: s.posts.filter(

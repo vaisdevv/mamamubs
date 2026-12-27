@@ -1,3 +1,4 @@
+import { Voices, Commitments } from './Later';
 import { useEffect, useState } from 'react';
 import {
   ArrowUpRight,
@@ -124,7 +125,7 @@ function Home() {
   const { s } = useSite();
   const f = visible(s.season, s.flags),
     after = s.season === 'after',
-    polling = f.polling && s.preview;
+    polling = f.polling && (s.preview || !!s.editorial?.polling);
   const top = s.items.filter((x) => x.kind === 'issue').slice(0, 3),
     answer = s.items.find((x) => x.kind === 'question' && x.answer);
   return (
@@ -132,7 +133,13 @@ function Home() {
       <section className="hero">
         <div>
           <p className="kicker">
-            {polling ? 'Sample · Polling week' : after ? 'After polling' : 'MUBS Guild President Candidate'}
+            {polling
+              ? s.preview
+                ? 'Sample · Polling week'
+                : 'Polling week'
+              : after
+                ? 'After polling'
+                : 'MUBS Guild President Candidate'}
           </p>
           <h1>
             {after ? 'Thank you,' : polling ? 'Vote Day' : 'Hadilah'}
@@ -214,10 +221,10 @@ function Home() {
           See opportunities <ChevronRight />
         </a>
       )}
-      {f.events && s.preview && (
+      {f.events && (s.preview || !!s.editorial?.sessions.length) && (
         <p>
           <a className="textlink" href="/events">
-            Sample events <MoveRight />
+            {s.editorial?.sessions[0]?.title || 'Sample events'} <MoveRight />
           </a>
         </p>
       )}
@@ -276,6 +283,7 @@ function Agenda() {
           </div>
         </article>
       )}
+      <Commitments topic={selected} />
       <details>
         <summary>What can a Guild President do?</summary>
         <p>
@@ -442,6 +450,7 @@ export function Public() {
             </span>
           </a>
         </div>
+        <Voices />
         <Journal />
       </>
     );

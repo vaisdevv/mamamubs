@@ -90,14 +90,14 @@ function Preferences() {
 function Navigation({ s, path }: { s: State; path: Path }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const quiz = s.flags.quiz,
-    poll = s.flags.polling && s.preview;
+    poll = s.flags.polling && (s.preview || !!s.editorial?.polling);
   const links: [Path, string][] = [
     ['/', 'Home'],
     ['/meet', 'Meet Hadilah'],
     ['/agenda', 'Agenda'],
     ['/voice', 'Campus Voice'],
   ];
-  if (s.flags.events && s.preview) links.push(['/events', 'Events']);
+  if (s.flags.events && (s.preview || s.editorial?.sessions.length)) links.push(['/events', 'Events']);
   const nav = ([href, label]: [string, string]) => (
     <a key={href} href={href} aria-current={path === href ? 'page' : undefined}>
       {label}

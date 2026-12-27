@@ -28,6 +28,7 @@ export const defaults = {
   play: false,
   kit: false,
   events: false,
+  commitments: false,
   opportunities: false,
   pledge: false,
   buddy: false,
@@ -65,6 +66,7 @@ export function visible(season: Season, flags: Flags) {
       endorsements: active && flags.endorsements,
       merch: active && flags.merch,
       match: active && flags.match,
+      commitments: active && flags.commitments,
       tracker: after && flags.tracker,
       live: active && flags.live,
       ambassadors: active && flags.ambassadors,
@@ -93,6 +95,7 @@ export type Team = {
   feedback: { comment: string; page: string; season: string }[];
 };
 export type State = Snapshot & {
+  editorial?: import('./server/editorial').Editorial;
   csrf: string;
   preview: boolean;
   locked: boolean;

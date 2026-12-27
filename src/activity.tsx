@@ -1,3 +1,4 @@
+import { Day, Schedule } from './Later';
 import { lazy, Suspense, useState } from 'react';
 import { MoveRight, Check } from 'lucide-react';
 import { useSite, Heading, Fields, Empty, Share } from './ui';
@@ -91,7 +92,9 @@ function Join() {
             </Suspense>
           )}
         </div>
-        {f.invites && !(f.events && s.preview) && <Submission kind="visit" />}
+        {f.invites && !(f.events && (s.preview || s.editorial?.sessions.length)) && (
+          <Submission kind="visit" />
+        )}
       </div>
     </>
   );
@@ -194,6 +197,13 @@ export function Activity() {
       </>
     );
   }
+  if (path === '/events' && s.editorial?.sessions.length)
+    return (
+      <>
+        <Schedule events={s.editorial.sessions} />
+        {f.invites && <Submission kind="visit" />}
+      </>
+    );
   if (path === '/events')
     return typeof __PRODUCTION__ !== 'undefined' && !__PRODUCTION__ && s.preview && f.events ? (
       <Suspense>
@@ -210,7 +220,9 @@ export function Activity() {
   return (
     <>
       <Heading eyebrow="Events">Polling information</Heading>
-      {f.polling && s.preview ? (
+      {s.editorial?.polling ? (
+        <Day info={s.editorial.polling} />
+      ) : f.polling && s.preview ? (
         <article className="panel">
           <h2>Sample checklist</h2>
           {['Check the official date', 'Confirm your polling place', 'Check what to bring'].map((t) => (

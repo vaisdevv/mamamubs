@@ -26,10 +26,12 @@ export default function Kit() {
         throw Error();
       }
       const ctx = ref.current!.getContext('2d')!,
-        size = Math.min(photo.width, photo.height);
+        scale = Math.min(photo.width / 852, photo.height / 760),
+        w = 852 * scale,
+        h = 760 * scale;
       ctx.fillStyle = '#ff8125';
       ctx.fillRect(0, 0, 900, 900);
-      ctx.drawImage(photo, (photo.width - size) / 2, (photo.height - size) / 2, size, size, 24, 24, 852, 760);
+      ctx.drawImage(photo, (photo.width - w) / 2, (photo.height - h) / 2, w, h, 24, 24, 852, 760);
       photo.close();
       ctx.fillStyle = '#141410';
       ctx.font = 'bold 54px sans-serif';
