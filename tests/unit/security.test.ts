@@ -1,0 +1,109 @@
+import { beforeAll, afterAll, describe, it, expect } from 'vitest';
+import { disposable, scoped, fixtureId } from '../../src/server/db';
+import { roles, permissions, requestSchema, visible, defaults, seasons } from '../../src/contracts';
+import { config } from '../../src/server/env';
+let db: Awaited<ReturnType<typeof disposable>>;
+beforeAll(async () => {
+  db = await disposable();
+}, 30000);
+afterAll(async () => {
+  await db?.close();
+});
+describe('database boundaries', () => {
+  it('applies RLS and denies public grants for every base table', async () => {
+    const result = await db.query<{ relrowsecurity: boolean }>(
+      `select relrowsecurity from pg_class where relnamespace='campaign'::regnamespace and relkind='r'`,
+    );
+    expect(result.rows).toHaveLength(34);
+    expect(result.rows.every((r) => r.relrowsecurity)).toBe(true);
+    expect(
+      (
+        await db.query(
+          "select * from information_schema.table_privileges where table_schema='campaign' and grantee in ('PUBLIC','anon','authenticated')",
+        )
+      ).rows,
+    ).toEqual([]);
+  });
+  it('requires AAL2', async () => {
+    await db.transaction(async (tx) => {
+      await tx.exec(
+        "set local role mama_app; set local app.actor='" +
+          fixtureId('manager') +
+          "'; set local app.assurance='aal1'",
+      );
+      expect((await tx.query('select campaign.team_role() as role')).rows).toEqual([{ role: null }]);
+    });
+  });
+  for (const role of [...roles, undefined]) {
+    const id = role ? fixtureId(role) : null;
+    const manage = role === 'manager' || role === 'candidate',
+      edit = manage || role === 'publicity',
+      people = manage || role === 'mobilisation';
+    it('checks records and capabilities for ' + (role ?? 'visitor'), async () => {
+      expect(permissions(role)).toMatchObject({ manage, people, edit });
+      await db.query(
+        "insert into campaign.supporter(name,phone) values('Sample User','+12025550123') on conflict do nothing",
+      );
+      await db.query(
+        "insert into campaign.submission(kind,topic,private,body) values('issue','Other',true,'hidden')",
+      );
+      await db.transaction((tx) =>
+        scoped(tx, id, async (q) => {
+          expect((await q.rows('select * from supporter')).length > 0).toBe(people);
+          expect((await q.rows('select * from submission')).length > 0).toBe(edit);
+          expect(await q.change("update settings set season='campaign'")).toBe(manage ? 1 : 0);
+          expect((await q.change("update submission set state='declined'")) > 0).toBe(edit);
+        }),
+      );
+      for (const sql of [
+        'delete from audit_log',
+        "update audit_log set action='changed'",
+        "update staff_user set role='candidate'",
+        'select * from consent_record',
+        'select * from pledge',
+      ]) {
+        await expect(db.transaction((tx) => scoped(tx, id, (q) => q.rows(sql)))).rejects.toThrow(
+          /permission denied/i,
+        );
+      }
+    });
+  }
+  it('never publishes private text', async () => {
+    await expect(
+      db.transaction((tx) =>
+        scoped(tx, fixtureId('candidate'), (q) =>
+          q.change("update submission set state='published' where private"),
+        ),
+      ),
+    ).rejects.toThrow();
+  });
+});
+it('requires an explicit closed schema', () => {
+  expect(requestSchema.safeParse({ action: 'logout', role: 'manager' }).success).toBe(false);
+  expect(
+    requestSchema.safeParse({
+      action: 'submit',
+      kind: 'question',
+      key: crypto.randomUUID(),
+      topic: 'Other',
+      private: false,
+      body: 'Call +12025550123',
+    }).success,
+  ).toBe(false);
+});
+it('locks down hosting without providers', () => {
+  const before = process.env.VERCEL;
+  process.env.VERCEL = '1';
+  try {
+    expect(() => config()).toThrow();
+  } finally {
+    if (before) process.env.VERCEL = before;
+    else delete process.env.VERCEL;
+  }
+});
+it.each(seasons)('enforces season independently from flags %s', (season) => {
+  const f = visible(season, { ...defaults, pledge: true, match: true, polling: true, tracker: true });
+  expect(f.pledge && f.match).toBe(['campaign', 'polling-week'].includes(season));
+  expect(f.polling).toBe(season === 'polling-week');
+  expect(f.tracker).toBe(season === 'after');
+});

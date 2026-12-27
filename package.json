@@ -1,0 +1,52 @@
+{
+  "name": "mama-mubs",
+  "private": true,
+  "version": "0.1.0",
+  "packageManager": "pnpm@12.31.0",
+  "engines": {
+    "node": ">=24.13.0"
+  },
+  "scripts": {
+    "assets": "tsx scripts/assets.tsx && tailwindcss -i src/style.css -o public/build/site.css --minify",
+    "dev": "pnpm assets && next dev -H 127.0.0.1",
+    "build": "pnpm assets && next build --webpack && node scripts/check.mjs",
+    "start": "next start -H 127.0.0.1",
+    "lint": "eslint src app tests scripts --max-warnings 0",
+    "format": "prettier --write src app scripts tests *.ts *.mjs",
+    "check": "prettier --check src app scripts tests *.ts *.mjs && pnpm lint && tsc --noEmit",
+    "test": "vitest run tests/unit",
+    "e2e": "playwright test",
+    "verify": "pnpm build && pnpm check && pnpm test && pnpm e2e && pnpm audit --audit-level high"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "0.6.4",
+    "@fontsource-variable/plus-jakarta-sans": "6.0.0",
+    "@sentry/node": "11.29.0",
+    "@supabase/supabase-js": "2.121.0",
+    "@upstash/redis": "1.41.1",
+    "lucide-react": "1.96.0",
+    "next": "16.5.3",
+    "pg": "8.23.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.66.1",
+    "@tailwindcss/cli": "4.3.5",
+    "@types/node": "26.6.12",
+    "@types/pg": "8.23.1",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "esbuild": "0.28.2",
+    "eslint": "10.17.0",
+    "prettier": "3.10.3",
+    "tailwindcss": "4.3.5",
+    "tsx": "4.23.16",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.77.0",
+    "vitest": "5.1.2"
+  }
+}

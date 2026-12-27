@@ -1,0 +1,11 @@
+packages:
+  - "."
+allowBuilds:
+  esbuild: false
+  sharp: false
+  unrs-resolver: false
+  "@sentry/cli": false
+  "@tailwindcss/oxide": false
+  protobufjs: false
+  core-js: false
+  msw: false

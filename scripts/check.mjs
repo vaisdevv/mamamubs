@@ -1,0 +1,55 @@
+import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { gzipSync } from 'node:zlib';
+const read = (p) => readFileSync(p, 'utf8');
+function assert(test, reason) {
+  if (!test) throw Error(reason);
+}
+const index = read('docs/INDEX.md');
+const rows = [...index.matchAll(/^\|[^|]+\|\[([^\]]+)\]\(([^)]+)\)\|[^|]+\|/gm)];
+assert(rows.length === 61, 'Document count');
+for (const [, title, path] of rows)
+  assert(read('docslist.txt').includes(title) && read('docs/' + path).startsWith('ID '), path);
+const h = read('docs/security/playbook-mapping.md');
+const probes = read('HARDENING_PLAYBOOK.md')
+  .split('\n')
+  .flatMap((s, i) => (s.startsWith('- `L') ? [i + 1] : []));
+assert(probes.length === 299 && probes.every((n) => h.includes('#L' + n + ')')), 'Probe mapping');
+const entries = execFileSync('git', ['ls-files', '-z'], { encoding: 'utf8' }).split('\0').filter(Boolean);
+const secret =
+  /-----BEGIN (?:RSA |EC )?PRIVATE KEY-----|(?:ghp_|sk_live_|sb_secret_)[A-Za-z0-9_-]{20,}|postgres(?:ql)?:\/\/[^\s:]+:[^\s@]{8,}@/;
+for (const file of entries) {
+  assert(!/(^|\/)\.env(?!\.example)|\.(pem|key|docx|dump)$/.test(file), 'private file');
+  if (!file.endsWith('.woff2')) assert(!secret.test(read(file)), 'secret pattern in ' + file);
+}
+const history = execFileSync('git', ['log', '--all', '-p', '--no-ext-diff', '--format=%B'], {
+  encoding: 'utf8',
+  maxBuffer: 64 * 1024 * 1024,
+});
+assert(!secret.test(history), 'history needs review');
+const assets = readdirSync('public/build', { recursive: true }).filter((x) =>
+  statSync('public/build/' + x).isFile(),
+);
+for (const a of assets) {
+  if (a.endsWith('.js')) assert(!secret.test(read('public/build/' + a)), 'browser secret');
+}
+const pages = JSON.parse(read('.generated/pages.json'));
+if (process.env.APP_MODE === 'production' || process.env.VERCEL_ENV === 'production') {
+  assert(
+    process.env.APP_MODE === 'production' &&
+      !process.env.PREVIEW_CODE &&
+      process.env.LOCAL_CONTACT_DEMO !== 'true',
+    'Invalid production mode',
+  );
+  assert(
+    !JSON.stringify(pages).includes('Sample fixture') &&
+      !assets.some((a) => a.includes('sample') || /Sample fixture/.test(read('public/build/' + a))),
+    'Demo content in production',
+  );
+}
+const bytes = (x) => gzipSync(x).length;
+const initial = assets.filter((a) => ['site.css', 'app.js', 'type.woff2'].includes(a));
+const js = bytes(readFileSync('public/build/app.js'));
+const home = initial.reduce((n, a) => n + bytes(readFileSync('public/build/' + a)), bytes(pages['/']));
+console.log({ docs: rows.length, probes: probes.length, home, js });
+assert(home < 250000 && js < 120000, 'Compression budget');
