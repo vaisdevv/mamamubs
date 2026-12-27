@@ -11,4 +11,7 @@ D01 · Closed locally. Dark mode animated foreground independently of background
 
 D02 · Closed locally. Next regenerates next-env.d.ts with its own formatting. Scope Prettier to authored files. TypeScript continues to check generated declarations and app types. Clean checkout passed.
 
+
+D03 · Initial optional activity test correctly failed with zero public totals after a valid poll response. Row-level protection hid individual responses from the visitor projection. A second migration updates counts after actual inserts and denies application counter writes. Retained the failing journey and added a SQL test for duplicate devices and private ballot rows. This is an informal topic poll only.
+
 Covers F-01–14, X-01–22, D-01–13.

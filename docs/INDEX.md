@@ -69,3 +69,5 @@ Review status never implies approval. Follow the ID references below. The origin
 |O61|[Project retrospective](operations/retrospective.md)|Open record|
 
 Additional references include [H](security/playbook-mapping.md) and [SETUP](SETUP-REQUIRED.md).
+
+For the private walkthrough see [REVIEW](delivery/client-review-guide.md). The developer supplies the link only after the setup checks pass.

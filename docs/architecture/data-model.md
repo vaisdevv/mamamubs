@@ -65,4 +65,7 @@ The shared submission table models issue, question, visit_request and comment wi
 - **merch_request** — `supporter_id uuid references supporter, item text not null`
 - **broadcast** — `purpose text not null, body text not null, approved_by uuid references staff_user, sent_at timestamptz`
 
+
+The second migration adds poll.tally, three integer counters in topic order. The trigger accepts inserts on poll_vote only and runs with a fixed catalog search path. It has no direct application execute grant. The application can read only the ID and aggregate of an open poll. The interest poll is separate from any electoral activity.
+
 Covers F-01–14, D-01–13.

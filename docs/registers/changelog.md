@@ -6,4 +6,7 @@ Open decisions are tracked in [P07](../registers/questions.md). See the [index](
 
 Unreleased · Local foundation and design track. No hosted version. Add version, commit, environment, change IDs, user-visible impact, migrations, rollback target, reviewer, date and known limitations on promotion. Keep a separate record per environment.
 
+
+Local 0.1.0 on build/mama-mubs · Pre-rendered public hub shells, moderated listening loop, quiz, team views, review gate and isolated tests. The default state is informational. Two additive database migrations, no hosted data. See R47 for known limitations. Production promotion is blocked pending R50.
+
 Covers F-01–14, X-01–22, D-01–13.
