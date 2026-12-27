@@ -1,20 +1,19 @@
+import { cookies } from 'next/headers';
+import { createClient, isStaffCookie, routeClient } from '../../utils/supabase/server';
+import { login, identity } from './auth';
+import { read } from './session';
 import { editorial } from './editorial';
 import { requestSchema } from '../schema';
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { seasons, type Season, visible, permissions } from '../contracts';
 import { config, sign, equal, trusted, Denied, check } from './env';
-import { challenge, login, identity, limit, snapshot, get, put, report } from './providers';
+import { challenge, limit, snapshot, get, put, report } from './providers';
 import { dashboard, act } from './service';
 import { fixtureId } from './db';
 export const privateHeaders = { 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex, nofollow' };
 const json = (data: unknown, status = 200) => NextResponse.json(data, { status, headers: privateHeaders });
 const deviceLifetime = 30 * 86400;
-function read(req: NextRequest, name: string) {
-  const [value, expiry, proof] = req.cookies.get(name)?.value.split('.') ?? [];
-  if (proof && Number(expiry) > Date.now() && equal(proof, sign(name + ':' + value + ':' + expiry)))
-    return value;
-}
 function write(res: NextResponse, name: string, value: string, ttl = 900) {
   const expiry = Date.now() + ttl * 1000;
   res.cookies.set(name, value + '.' + expiry + '.' + sign(name + ':' + value + ':' + expiry), {
@@ -35,11 +34,13 @@ function simulation(req: NextRequest): Season | undefined {
 async function who(req: NextRequest) {
   const id = read(req, 'staff');
   if (!id) return null;
-  const session = await get<{ token?: string; fixture?: string }>('session:' + id);
+  const session = await get<{ actor?: string; binding?: string; fixture?: string }>('session:' + id);
   if (!session) return null;
   if (config().local && session.fixture) return session.fixture;
-  check(session.token, 401);
-  return identity(session.token);
+  check(session.actor && session.binding, 401);
+  const current = await identity(createClient(await cookies()));
+  check(current.actor === session.actor && current.binding === session.binding, 401);
+  return current.actor;
 }
 async function failure(error: unknown) {
   if (error instanceof Denied) return json({ error: 'denied' }, error.status);
@@ -142,6 +143,20 @@ export async function action(req: NextRequest) {
     } else if (a.action === 'logout') {
       const session = read(req, 'staff');
       if (session) await put('session:' + session, null, 1);
+      if (session && !c.local) {
+        await routeClient(req, ok)
+          .auth.signOut({ scope: 'local' })
+          .catch(() => {});
+        for (const cookie of req.cookies.getAll())
+          if (isStaffCookie(cookie.name))
+            ok.cookies.set(cookie.name, '', {
+              path: '/',
+              secure: true,
+              httpOnly: true,
+              sameSite: 'strict',
+              maxAge: 0,
+            });
+      }
       write(ok, 'staff', '', 0);
     } else if (a.action === 'login' || a.action === 'fixture') {
       const session = crypto.randomUUID();
@@ -152,9 +167,9 @@ export async function action(req: NextRequest) {
         check(!c.local);
         await limit('account:' + sign(a.email.toLowerCase()), 5, 900);
         await challenge(req.headers.get('x-challenge') || '');
-        const token = await login(a.email, a.password, a.otp);
-        await dashboard(await identity(token));
-        await put('session:' + session, { token }, 900);
+        const verified = await login(routeClient(req, ok), a.email, a.password, a.otp);
+        await dashboard(verified.actor);
+        await put('session:' + session, verified, 900);
       }
       write(ok, 'staff', session);
     } else {

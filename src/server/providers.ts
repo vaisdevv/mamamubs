@@ -1,8 +1,6 @@
 import { Redis } from '@upstash/redis';
-import { createClient } from '@supabase/supabase-js';
-import { config, check, Denied } from './env';
+import { config, check } from './env';
 import { initial, type Snapshot } from '../contracts';
-import { z } from 'zod';
 const g = globalThis as typeof globalThis & {
   cache?: Map<string, { expires: number; value: unknown }>;
   redis?: Redis;
@@ -93,32 +91,6 @@ export async function challenge(token: string) {
   });
   const result = await res.json();
   check(result.success === true && result.hostname === new URL(c.SITE_ORIGIN).hostname);
-}
-function auth() {
-  const c = config().remote;
-  check(c);
-  return createClient(c.SUPABASE_URL, c.SUPABASE_PUBLISHABLE_KEY, {
-    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
-  }).auth;
-}
-export async function login(email: string, password: string, otp: string) {
-  const a = auth();
-  const { data } = await a.signInWithPassword({ email, password });
-  const factor = data.user?.factors?.find((f) => f.status === 'verified' && f.factor_type === 'totp');
-  check(factor, 401);
-  const m = await a.mfa.challengeAndVerify({ factorId: factor.id, code: otp });
-  check(!m.error && m.data?.access_token, 401);
-  return m.data.access_token;
-}
-export async function identity(token: string) {
-  const a = auth();
-  const { data, error } = await a.getUser(token);
-  if (error || !data.user) throw new Denied(401);
-  const claims = z
-    .object({ aal: z.literal('aal2'), sub: z.uuid(), exp: z.number() })
-    .safeParse(JSON.parse(Buffer.from(token.split('.')[1], 'base64url').toString()));
-  check(claims.success && claims.data.sub === data.user.id && claims.data.exp > Date.now() / 1000, 401);
-  return data.user.id;
 }
 export async function report() {
   console.error(JSON.stringify({ event: 'request_failed' }));

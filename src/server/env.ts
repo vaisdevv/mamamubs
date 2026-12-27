@@ -5,8 +5,8 @@ const required = z.string().min(1);
 const https = z.url({ protocol: /^https$/ });
 const providers = z.object({
   SITE_ORIGIN: https,
-  SUPABASE_URL: https,
-  SUPABASE_PUBLISHABLE_KEY: required,
+  NEXT_PUBLIC_SUPABASE_URL: https,
+  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: required,
   DATABASE_URL: z
     .url({ protocol: /^postgres(ql)?$/ })
     .refine(
