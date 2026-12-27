@@ -1,0 +1,79 @@
+Project charter
+Stakeholders, roles and approval matrix
+Product requirements document
+Scope and release plan (seasons and layers)
+Feature organisation and information architecture (drafted)
+Glossary and naming conventions
+Assumptions, open questions and dependencies log
+Risk register
+Budget and cost plan
+
+Legal and compliance
+
+Electoral rules register (waiting on the rules)
+Data protection impact assessment
+Data inventory, retention and deletion schedule
+Privacy notice, terms of use and consent wording
+Data protection office registration record
+Community and moderation policy
+Permissions register for photos, endorsements, logo and name
+
+Experience and content
+
+User personas and journeys
+UX specification and wireframes
+Design system and brand guide
+Content strategy, copy deck and editorial calendar
+Accessibility specification
+
+Technical design
+
+Functional specification with acceptance criteria
+Non-functional requirements
+System architecture
+Architecture decision records
+Data model and data dictionary
+API specification
+Roles, permissions and authentication
+Integrations (SMS, email, WhatsApp, video, analytics)
+Security plan and threat model
+Capacity and performance plan
+Analytics and event tracking plan
+
+Delivery planning
+
+Engineering standards and definition of done
+Test strategy
+DevOps, environments and release plan
+Backup and disaster recovery plan
+Build plan and task breakdown
+Instructions for coding agents
+
+During implementation
+
+Repository README and setup guide
+Requirements traceability matrix
+Change request log
+Progress log and decision notes
+Changelog and release notes
+Database migration log
+Test cases and results
+Defect register
+Security, accessibility and load test reports
+Dependency and licence register
+Secrets and account ownership register (who holds what, never the secrets themselves)
+Launch readiness checklist and sign-off
+
+After launch
+
+Operations runbook
+Monitoring and alerting guide
+Incident response plan and incident reports
+Admin and moderator guide
+Season switching and polling day playbook
+Maintenance and patching schedule
+Data subject request log
+Analytics and campaign reports
+Handover document
+Data deletion certificate and archive record
+Project retrospective
