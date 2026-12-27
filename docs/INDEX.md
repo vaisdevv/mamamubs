@@ -67,3 +67,5 @@ Review status never implies approval. Follow the ID references below. The origin
 |17|[Handover document](operations/handover-closure.md)|Open record|
 |O60|[Data deletion certificate and archive record](operations/deletion.md)|Open record|
 |O61|[Project retrospective](operations/retrospective.md)|Open record|
+
+Additional references include [H](security/playbook-mapping.md) and [SETUP](SETUP-REQUIRED.md).
