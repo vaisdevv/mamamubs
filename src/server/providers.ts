@@ -1,12 +1,20 @@
 import { Redis } from '@upstash/redis';
 import { config, check } from './env';
+import { publicSnapshot } from '../community';
 import { initial, type Snapshot } from '../contracts';
 const g = globalThis as typeof globalThis & {
   cache?: Map<string, { expires: number; value: unknown }>;
   redis?: Redis;
 };
 const memory = (g.cache ??= new Map());
-function redis() {
+export function localValue<T>(key: string, init: T, seconds: number): T {
+  check(config().local);
+  const entry = memory.get(key);
+  if (entry && entry.expires > Date.now()) return entry.value as T;
+  memory.set(key, { value: init, expires: Date.now() + seconds * 1000 });
+  return init;
+}
+export function redis() {
   const c = config().remote;
   return c
     ? (g.redis ??= new Redis({
@@ -51,17 +59,20 @@ export async function limit(key: string, n: number, seconds: number) {
 }
 export function baseline() {
   const blank = initial();
+  if (config().local) blank.flags.live = true;
   if (config().preview && process.env.PREVIEW_EXTRAS === 'true')
     Object.assign(blank.flags, { events: true, kit: true, polling: true, play: true });
   return blank;
 }
 export async function cacheProjection(data: Snapshot, order: number) {
+  const site = publicSnapshot(data);
+  const room = { season: data.season, flags: data.flags, messages: data.messages ?? [] };
   const remote = redis();
   if (!remote) {
     const revision = Number(memory.get('published-revision')?.value ?? 0);
     if (order >= revision) {
       memory.set('published-revision', { expires: Infinity, value: order });
-      await put('public', data);
+      await Promise.all([put('public', site), put('room', room)]);
     }
     return;
   }
@@ -71,10 +82,14 @@ export async function cacheProjection(data: Snapshot, order: number) {
  if tonumber(ARGV[1])>last then
  redis.call('SET',KEYS[1],ARGV[1])
  redis.call('SET',KEYS[2],ARGV[2])
+ redis.call('SET',KEYS[3],ARGV[3])
  return 1 end return 0`,
-    ['mubs:published-revision', 'mubs:public'],
-    [order, JSON.stringify(data)],
+    ['mubs:published-revision', 'mubs:public', 'mubs:room'],
+    [order, JSON.stringify(site), JSON.stringify(room)],
   );
+}
+export async function roomSnapshot(): Promise<Snapshot> {
+  return { ...baseline(), ...(await get<Pick<Snapshot, 'flags' | 'season' | 'messages'>>('room')) };
 }
 export async function snapshot() {
   return (await get<Snapshot>('public')) ?? baseline();

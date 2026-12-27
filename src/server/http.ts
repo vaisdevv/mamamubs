@@ -1,3 +1,6 @@
+import { publicSnapshot } from '../community';
+import { profilePolicy, withCounts } from './community';
+import { liveCommand, onAir, videoReady } from './stream';
 import { cookies } from 'next/headers';
 import { createClient, isStaffCookie, routeClient } from '../../utils/supabase/server';
 import { login, identity } from './auth';
@@ -8,7 +11,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { seasons, type Season, visible, permissions } from '../contracts';
 import { config, sign, equal, trusted, Denied, check } from './env';
-import { challenge, limit, snapshot, get, put, report } from './providers';
+import { challenge, limit, snapshot, roomSnapshot, get, put, report } from './providers';
 import { dashboard, act } from './service';
 import { fixtureId } from './db';
 export const privateHeaders = { 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex, nofollow' };
@@ -71,7 +74,10 @@ export async function state(req: NextRequest) {
       const team = actor ? await dashboard(actor) : undefined;
       body = {
         ...base,
-        ...s,
+        ...publicSnapshot(s),
+        profilePolicy: profilePolicy(),
+        liveReady: videoReady(),
+        broadcast: await onAir(s, season),
         season,
         team,
         editorial: editorial(season, s.flags),
@@ -90,9 +96,9 @@ export async function state(req: NextRequest) {
     return failure(error);
   }
 }
-async function parse(req: NextRequest) {
+async function body(req: NextRequest, max = 8192) {
   check(req.headers.get('content-type')?.split(';')[0] === 'application/json', 415);
-  check(Number(req.headers.get('content-length')) <= 8192, 413);
+  check(Number(req.headers.get('content-length')) <= max, 413);
   const reader = req.body?.getReader();
   check(reader, 400);
   let bytes = 0;
@@ -101,11 +107,11 @@ async function parse(req: NextRequest) {
     const { done, value } = await reader.read();
     if (done) break;
     bytes += value.length;
-    check(bytes <= 8192, 413);
+    check(bytes <= max, 413);
     parts.push(value);
   }
   try {
-    return requestSchema.parse(JSON.parse(Buffer.concat(parts).toString('utf8')));
+    return JSON.parse(Buffer.concat(parts).toString('utf8')) as unknown;
   } catch {
     throw new Denied(400);
   }
@@ -116,7 +122,9 @@ export async function action(req: NextRequest) {
     check(req.headers.get('origin') === origin);
     const device = read(req, 'device');
     check(device && equal(req.headers.get('x-csrf') || '', sign('csrf:' + device)));
-    const a = await parse(req),
+    const result = requestSchema.safeParse(await body(req));
+    check(result.success, 400);
+    const a = result.data,
       c = config(),
       ok = json({ ok: true }),
       id = sign('device:' + device);
@@ -126,7 +134,7 @@ export async function action(req: NextRequest) {
     const loginAction = a.action === 'login' || a.action === 'unlock';
     await limit(
       id + ':' + label,
-      a.action === 'submit' ? 3 : loginAction ? 5 : 30,
+      a.action === 'submit' ? 3 : a.action === 'chat' ? 8 : a.action === 'profile' ? 3 : loginAction ? 5 : 30,
       a.action === 'submit' ? 600 : loginAction ? 900 : 60,
     );
     if (a.action === 'unlock') {
@@ -176,8 +184,10 @@ export async function action(req: NextRequest) {
       const privileged = ['review', 'publish', 'configure', 'withdraw'].includes(a.action);
       const actor = privileged ? await who(req) : null;
       if (privileged) check(actor, 401);
-      else if (!['count'].includes(a.action)) await challenge(req.headers.get('x-challenge') || '');
+      else if (!['count', 'react', 'eraseProfile'].includes(a.action))
+        await challenge(req.headers.get('x-challenge') || '');
       await act(a, id, actor, simulation(req));
+      if (a.action === 'profile') write(ok, 'device', device, deviceLifetime);
     }
     return ok;
   } catch (error) {
@@ -199,5 +209,52 @@ export async function page(req: NextRequest, html: string, gate: string, staff: 
     });
   } catch {
     return new Response('Site unavailable', { status: 503, headers: privateHeaders });
+  }
+}
+
+export async function room(req: NextRequest) {
+  try {
+    trusted(req);
+    check(access(req), 401);
+    const c = config();
+    const s = await roomSnapshot();
+    const season = c.campaign ? (simulation(req) ?? s.season) : 'pre-campaign';
+    const [messages, live] = await Promise.all([withCounts(s), onAir(s, season)]);
+    const data = JSON.stringify({ messages, live, chat: s.flags.chat });
+    const tag = '"' + sign(data) + '"';
+    const headers = {
+      'Content-Type': 'application/json; charset=utf-8',
+      ETag: tag,
+      ...(c.local || c.preview
+        ? privateHeaders
+        : {
+            'Cache-Control': 'public, max-age=0, must-revalidate',
+            'Vercel-CDN-Cache-Control': 'public, s-maxage=4',
+          }),
+    };
+    return req.headers.get('if-none-match') === tag
+      ? new Response(null, { status: 304, headers })
+      : new Response(data, { headers });
+  } catch (e) {
+    return failure(e);
+  }
+}
+export async function live(req: NextRequest) {
+  try {
+    const origin = trusted(req);
+    check(access(req), 401);
+    check(req.headers.get('origin') === origin);
+    const device = read(req, 'device');
+    check(device && equal(req.headers.get('x-csrf') || '', sign('csrf:' + device)));
+    const data = await liveCommand(
+      await body(req, 36000),
+      sign('device:' + device),
+      read(req, 'staff'),
+      simulation(req),
+      () => who(req),
+    );
+    return json(data);
+  } catch (e) {
+    return failure(e);
   }
 }

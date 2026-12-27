@@ -15,7 +15,7 @@ describe('database boundaries', () => {
     const result = await db.query<{ relrowsecurity: boolean }>(
       `select relrowsecurity from pg_class where relnamespace='campaign'::regnamespace and relkind='r'`,
     );
-    expect(result.rows).toHaveLength(34);
+    expect(result.rows).toHaveLength(35);
     expect(result.rows.every((r) => r.relrowsecurity)).toBe(true);
     expect(
       (
@@ -28,10 +28,10 @@ describe('database boundaries', () => {
   it('limits table privileges to the application allowlist', async () => {
     const expected = {
       SELECT:
-        'analytics_event audit_log feedback poll_vote post quiz_response rating reaction settings staff_user submission supporter',
+        'analytics_event audit_log feedback poll_vote post quiz_response rating reaction room_profile settings staff_user submission supporter',
       INSERT:
-        'analytics_event audit_log feedback moderation_action poll_vote post quiz_response rating reaction receipt submission',
-      DELETE: '',
+        'analytics_event audit_log feedback moderation_action poll_vote post quiz_response rating reaction receipt room_profile submission',
+      DELETE: 'room_profile',
       TRUNCATE: '',
       UPDATE: '',
     };
@@ -156,4 +156,35 @@ it.each(seasons)('enforces season independently from flags %s', (season) => {
   expect(f.pledge && f.match).toBe(['campaign', 'polling-week'].includes(season));
   expect(f.polling).toBe(season === 'polling-week');
   expect(f.tracker).toBe(season === 'after');
+});
+
+it('keeps profile access separate from chat moderation and limits withdrawal to the owner', async () => {
+  const write = async (device: string) =>
+    db.transaction((tx) =>
+      scoped(tx, null, async (q) => {
+        await q.rows("select set_config('app.profile',$1,true)", [device]);
+        await q.change(
+          "insert into room_profile(device_key,details,consent_version) values($1,'{}','test')",
+          [device],
+        );
+      }),
+    );
+  await write('first');
+  await write('second');
+  for (const role of [...roles, undefined]) {
+    await db.transaction((tx) =>
+      scoped(tx, role ? fixtureId(role) : null, async (q) => {
+        const count = (await q.rows('select details from room_profile')).length;
+        expect(count).toBe(role && ['candidate', 'manager', 'mobilisation'].includes(role) ? 2 : 0);
+        expect(await q.change('delete from room_profile')).toBe(0);
+      }),
+    );
+  }
+  await db.transaction((tx) =>
+    scoped(tx, null, async (q) => {
+      await q.rows("select set_config('app.profile','first',true)");
+      expect(await q.change("delete from room_profile where device_key='second'")).toBe(0);
+      expect(await q.change("delete from room_profile where device_key='first'")).toBe(1);
+    }),
+  );
 });

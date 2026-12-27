@@ -16,6 +16,7 @@ export const paths = [
   '/opportunities',
   '/vote-day',
   '/kit',
+  '/chat',
 ] as const;
 export type Path = (typeof paths)[number];
 export const topics = ['Wi-Fi and data', 'Canteen prices', 'Internships and jobs', 'Other'] as const;
@@ -37,6 +38,7 @@ export const defaults = {
   match: false,
   tracker: false,
   live: false,
+  chat: true,
   ambassadors: false,
   polling: false,
 };
@@ -68,7 +70,7 @@ export function visible(season: Season, flags: Flags) {
       match: active && flags.match,
       commitments: active && flags.commitments,
       tracker: after && flags.tracker,
-      live: active && flags.live,
+      live: !after && flags.live,
       ambassadors: active && flags.ambassadors,
       polling: season === 'polling-week' && flags.polling,
     },
@@ -80,14 +82,24 @@ export type Item = {
   topic: string;
   body: string;
   private?: boolean;
+  alias?: string;
+  reference?: string;
   answer?: string;
   votes: number;
   state?: string;
 };
 export type Post = { id: string; title: string; body: string; category: string; season: Season };
-export type Snapshot = { season: Season; flags: Flags; posts: Post[]; items: Item[]; poll: number[] };
+export type Snapshot = {
+  messages?: import('./community').Message[];
+  season: Season;
+  flags: Flags;
+  posts: Post[];
+  items: Item[];
+  poll: number[];
+};
 export type Team = {
   role: Role;
+  profiles: { details: import('./community').Profile }[];
   inbox: Item[];
   people: { name: string; phone: string; volunteer: boolean }[];
   metrics: { name: string; total: number }[];
@@ -105,6 +117,9 @@ export type State = Snapshot & {
   challenge?: string;
   team?: Team;
   offline?: boolean;
+  profilePolicy?: 'demo' | 'approved' | null;
+  liveReady?: boolean;
+  broadcast?: import('./community').Broadcast | null;
 };
 export function initial(): Snapshot {
   return { season: 'pre-campaign', flags: { ...defaults }, items: [], posts: [], poll: [0, 0, 0] };

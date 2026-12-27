@@ -9,8 +9,10 @@ import {
   type Season,
 } from '../contracts';
 import { type Transaction, transaction, pollId } from './db';
-import { check, config } from './env';
-import { baseline, cacheProjection } from './providers';
+import { references, type Message } from '../community';
+import { updateProfile, react } from './community';
+import { check, config, sign } from './env';
+import { baseline, cacheProjection, snapshot, roomSnapshot } from './providers';
 
 export async function dashboard(actor: string): Promise<Team> {
   return transaction(actor, async (db) => {
@@ -21,7 +23,15 @@ export async function dashboard(actor: string): Promise<Team> {
       role,
       inbox: p.edit
         ? await db.rows<Item>(
-            "select id,kind,topic,body,private,state,answer,0 as votes from submission where state <> 'declined' order by state,created_at desc limit 100",
+            `select id,kind,topic,body,private,state,answer,alias,reference,0 as votes from
+             ((select * from submission where state='pending' order by created_at asc limit 100)
+              union all (select * from submission where state='published' order by created_at desc limit 60)) q
+             order by state,case when state='pending' then created_at end asc,created_at desc`,
+          )
+        : [],
+      profiles: p.people
+        ? await db.rows<{ details: import('../community').Profile }>(
+            'select details from room_profile where expires_at>now() order by created_at desc limit 100',
           )
         : [],
       people: p.people
@@ -57,20 +67,24 @@ async function settings(db: Transaction) {
 }
 async function projection(db: Transaction): Promise<Snapshot> {
   const items = await db.rows<Item>(
-    `select s.id,s.kind,s.topic,s.body,s.answer,count(r.id)::int votes from submission s left join reaction r on r.target=s.id where s.state='published' and not s.private group by s.id order by votes desc,s.created_at desc limit 60`,
+    `select s.id,s.kind,s.topic,s.body,s.answer,count(r.id)::int votes from submission s left join reaction r on r.target=s.id where s.state='published' and s.kind in ('issue','question') and not s.private group by s.id order by votes desc,s.created_at desc limit 60`,
   );
   const posts = await db.rows<Post>(
     'select id,title,body,category,season from post where published order by created_at desc limit 40',
   );
   const tally = await db.rows<{ tally: number[] }>('select tally from poll where id=$1', [pollId]);
   const poll = tally[0]?.tally ?? [0, 0, 0];
-  return { ...(await settings(db)), items, posts, poll };
+  const messages = await db.rows<Message>(
+    "select id,alias,topic,body,reference,answer,created_at from submission where kind='chat' and state='published' and not private and created_at>now()-interval '7 days' order by created_at desc,id desc limit 40",
+  );
+  return { ...(await settings(db)), items, posts, poll, messages };
 }
 
 export async function act(a: Action, device: string, actor: string | null, simulate?: Season) {
   check('key' in a, 400);
   const c = config();
-  const publicActions = ['submit', 'vote', 'interest', 'count', 'poll', 'rate', 'join'];
+  if (a.action === 'react') return react(await roomSnapshot(), a.id, a.emoji, device);
+  const publicActions = ['chat', 'profile', 'submit', 'vote', 'interest', 'count', 'poll', 'rate', 'join'];
   const admin = ['review', 'publish', 'configure', 'withdraw'].includes(a.action);
   if (publicActions.includes(a.action)) check(c.writable, 403);
   const changed = ['vote', 'poll', 'review', 'publish', 'configure', 'withdraw'].includes(a.action);
@@ -89,12 +103,34 @@ export async function act(a: Action, device: string, actor: string | null, simul
       season = c.preview && simulate ? simulate : current.season;
     check(c.campaign || season === 'pre-campaign' || a.action === 'configure');
     const enabled = visible(season, current.flags);
+    if (a.action === 'profile' || a.action === 'eraseProfile')
+      await db.rows('select pg_advisory_xact_lock(hashtext($1))', ['profile:' + device]);
     const fresh = await db.change(
       'insert into receipt(id,device,action) values($1,$2,$3) on conflict do nothing',
       [a.key, device, a.action],
     );
     if (!fresh) return changed ? projection(db) : null;
     switch (a.action) {
+      case 'chat': {
+        check(enabled.chat);
+        if (a.reference) check(references(await snapshot(), season).has(a.reference), 400);
+        const alias = sign('room:' + Math.floor(Date.now() / 86400000) + ':' + device)
+          .replace(/[-_]/g, '')
+          .slice(0, 6)
+          .toUpperCase();
+        await db.change(
+          "insert into submission(kind,body,topic,alias,reference,private) values('chat',$1,$2,$3,$4,false)",
+          [a.body, a.question ? 'Q&A' : 'General', alias, a.reference || null],
+        );
+        break;
+      }
+      case 'profile':
+        check(enabled.chat);
+        await updateProfile(db, device, a.details);
+        break;
+      case 'eraseProfile':
+        await updateProfile(db, device);
+        break;
       case 'feedback':
         check(c.preview);
         await db.change('insert into feedback(page,season,comment) values($1,$2,$3)', [
@@ -115,7 +151,7 @@ export async function act(a: Action, device: string, actor: string | null, simul
       case 'vote': {
         const target = (
           await db.rows<{ kind: string }>(
-            "select kind from submission where id=$1 and state='published' and not private",
+            "select kind from submission where id=$1 and state='published' and kind in ('issue','question') and not private",
             [a.id],
           )
         )[0];

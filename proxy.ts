@@ -4,4 +4,4 @@ import { updateSession } from './utils/supabase/middleware';
 export function proxy(request: NextRequest) {
   return updateSession(request);
 }
-export const config = { matcher: ['/staff', '/api/state', '/api/action'] };
+export const config = { matcher: ['/staff', '/api/state', '/api/action', '/api/live'] };

@@ -1,5 +1,22 @@
 import { z } from 'zod';
 import { topics, seasons, roles, defaults, paths, type Flags } from './contracts';
+import { symbols } from './community';
+const noContacts = (v: string) =>
+  !/[\p{Cc}\p{Cf}]/u.test(v.replaceAll('\n', '').replaceAll('\r', '').replaceAll('\u200d', '')) &&
+  !/(?:\p{Nd}[ .()+-]*){8}|@|https?:|www\./iu.test(v.normalize('NFKC'));
+const short = z.string().trim().min(1).max(80).refine(noContacts);
+const optionalDetails = z
+  .strictObject({
+    name: short.optional(),
+    course: short.optional(),
+    faculty: short.optional(),
+    year: z.enum(['1', '2', '3', '4', '5+', 'Postgraduate']).optional(),
+    residence: short.optional(),
+    interest: z.enum(topics).optional(),
+    email: z.email().max(180).optional(),
+    phone: z.e164().optional(),
+  })
+  .refine((o) => Object.keys(o).length > 0);
 const line = z
   .string()
   .trim()
@@ -17,6 +34,22 @@ export const flagSchema = z.strictObject(
   Object.fromEntries(Object.keys(defaults).map((k) => [k, z.boolean()])) as Record<keyof Flags, z.ZodBoolean>,
 );
 export const requestSchema = z.discriminatedUnion('action', [
+  z.strictObject({
+    action: z.literal('chat'),
+    key,
+    body: z.string().trim().min(1).max(360).refine(noContacts),
+    reference: z.string().max(160),
+    question: z.boolean(),
+  }),
+  z.strictObject({
+    action: z.literal('profile'),
+    key,
+    details: optionalDetails,
+    consent: z.literal(true),
+    adult: z.literal(true),
+  }),
+  z.strictObject({ action: z.literal('eraseProfile'), key }),
+  z.strictObject({ action: z.literal('react'), key, id: z.uuid(), emoji: z.enum(symbols) }),
   z.strictObject({ action: z.literal('unlock'), code: z.string().min(1).max(128) }),
   z.strictObject({ action: z.literal('simulate'), season }),
   z.strictObject({ action: z.literal('feedback'), key, page: z.enum(paths), comment: line }),
