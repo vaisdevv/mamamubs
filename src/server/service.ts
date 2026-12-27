@@ -62,12 +62,8 @@ async function projection(db: Transaction): Promise<Snapshot> {
   const posts = await db.rows<Post>(
     'select id,title,body,category,season from post where published order by created_at desc limit 40',
   );
-  const poll = [0, 0, 0];
-  for (const v of await db.rows<{ choice: number; n: number }>(
-    'select choice,count(*)::int n from poll_vote where poll_id=$1 group by choice',
-    [pollId],
-  ))
-    poll[v.choice] = v.n;
+  const tally = await db.rows<{ tally: number[] }>('select tally from poll where id=$1', [pollId]);
+  const poll = tally[0]?.tally ?? [0, 0, 0];
   return { ...(await settings(db)), items, posts, poll };
 }
 

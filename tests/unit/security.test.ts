@@ -1,6 +1,6 @@
 import { requestSchema } from '../../src/schema';
 import { beforeAll, afterAll, describe, it, expect } from 'vitest';
-import { disposable, scoped, fixtureId } from '../../src/server/db';
+import { disposable, scoped, fixtureId, pollId } from '../../src/server/db';
 import { roles, permissions, visible, defaults, seasons } from '../../src/contracts';
 import { config } from '../../src/server/env';
 let db: Awaited<ReturnType<typeof disposable>>;
@@ -67,6 +67,22 @@ describe('database boundaries', () => {
       );
       expect((await tx.query('select campaign.team_role() as role')).rows).toEqual([{ role: null }]);
     });
+  });
+  it('counts a new response once and exposes only totals', async () => {
+    await db.transaction((tx) =>
+      scoped(tx, null, async (q) => {
+        for (const choice of [1, 2])
+          await q.change(
+            "insert into poll_vote(poll_id,choice,device) values($1,$2,'test') on conflict do nothing",
+            [pollId, choice],
+          );
+        expect(await q.rows('select tally from poll')).toEqual([{ tally: [0, 1, 0] }]);
+        expect(await q.rows('select device from poll_vote')).toEqual([]);
+      }),
+    );
+    await expect(
+      db.transaction((tx) => scoped(tx, null, (q) => q.change('update poll set tally=array[0,0,0]'))),
+    ).rejects.toThrow(/permission denied/i);
   });
   for (const role of [...roles, undefined]) {
     const id = role ? fixtureId(role) : null;

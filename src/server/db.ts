@@ -11,6 +11,7 @@ export async function disposable() {
   const { PGlite } = await import('@electric-sql/pglite');
   const db = new PGlite();
   await db.exec(readFileSync(process.cwd() + '/supabase/migrations/20261227035750_campaign.sql', 'utf8'));
+  await db.exec(readFileSync(process.cwd() + '/supabase/migrations/20261227042914_poll_tally.sql', 'utf8'));
   for (const role of roles)
     await db.query('insert into campaign.staff_user(id,role) values($1,$2)', [fixtureId(role), role]);
   await db.query("insert into campaign.poll(id,prompt,choices) values($1,'Sample','[]')", [pollId]);

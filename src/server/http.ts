@@ -74,6 +74,7 @@ export async function state(req: NextRequest) {
         season,
         team,
         editorial: editorial(season, s.flags),
+        poll: f.play ? s.poll : [0, 0, 0],
         flags: team && permissions(team.role).manage ? s.flags : f,
         items: s.items.filter((i) => (i.kind === 'issue' ? f.issues : f.ask)),
         posts: s.posts.filter(
