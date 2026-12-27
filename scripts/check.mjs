@@ -65,11 +65,23 @@ function visit(file) {
 }
 visit('public/build/app.js');
 const js = [...scripts].reduce((n, a) => n + bytes(readFileSync(a)), 0);
+const installAssets = [
+  'app-180.png',
+  'app-192.png',
+  'app-512.png',
+  'app-maskable.png',
+  'manifest.webmanifest',
+  'offline.html',
+  'sw.js',
+];
+const install = installAssets.reduce((total, name) => total + bytes(readFileSync('public/' + name)), 0);
 const home = [
   'public/build/type.woff2',
   'public/build/site.css',
   'public/voice.svg',
   'public/mark.svg',
 ].reduce((n, a) => n + bytes(readFileSync(a)), bytes(pages['/']) + js);
-console.log({ docs: rows.length, probes: probes.length, home, js });
+const installed = home + install;
+console.log({ docs: rows.length, probes: probes.length, home, js, install, installed });
+assert(installed < 250000, 'Home including initial install resources exceeds budget');
 assert(home < 250000 && js < 120000, 'Compression budget');
