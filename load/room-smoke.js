@@ -3,9 +3,7 @@ import { check, sleep } from 'k6';
 import { Rate } from 'k6/metrics';
 const unchanged = new Rate('unchanged');
 export const options = {
-  vus: 4,
-  iterations: 32,
-  maxDuration: '35s',
+  scenarios: { board: { executor: 'per-vu-iterations', vus: 4, iterations: 8, maxDuration: '35s' } },
   thresholds: {
     checks: ['rate==1'],
     http_req_failed: ['rate==0'],
