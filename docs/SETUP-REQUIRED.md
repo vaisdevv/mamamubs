@@ -2,7 +2,7 @@ ID SETUP · Draft v1 · Owner Developer · 27 December 2026 · Inputs 08, 13, R4
 
 # Developer-only setup
 
-This guide is for the developer. The repository has no live resources attached. A private preview needs separate hosting, database, cache, authentication, bot protection and error monitoring. Keep real contacts out of it. Start with [R47](delivery/test-report.md) and [R50](delivery/readiness.md).
+This guide is for the developer. The owner reports a Supabase project has been created. Its public client settings are in the original checkout’s ignored .env.local. No hosted connection, database state, ownership, region or role has been verified. Confirm whether this project is for review or production before using it. A private preview needs separate hosting, database, cache, authentication, bot protection and error monitoring. Keep real contacts out of it. Start with [R47](delivery/test-report.md) and [R50](delivery/readiness.md).
 
 ## 1. Rehearse locally
 
@@ -14,7 +14,7 @@ For a local private walkthrough, start another shell with APP_MODE set to previe
 
 Record named owners and recovery holders in R49. Set a budget and regions before purchase. Create a private GitHub repository only after reviewing the local history. Keep the questionnaire off Git. Connect only a reviewed branch. Create a private review Vercel project and use its **Preview** environment for the review branch. Use a separate project and environment for production. A Vercel Production deployment refuses review mode, even in the review project. Prevent automatic promotion and disable unsolicited preview builds. Reserve a stable HTTPS preview alias for the review branch. Keep deployment protection on, arrange reviewer access and retain the app gate. See [Vercel protection](https://vercel.com/docs/deployment-protection).
 
-Create separate Supabase projects, Upstash Redis databases, Turnstile widgets and Sentry projects for review and production. Never share users, database logins, cache, codes, DSNs or signing material between them. Do not create messaging or streaming accounts for the initial preview. Set up an external uptime monitor only after the operator owns the endpoint. Configure these controls before the first invitation.
+Use the existing project for the one environment the owner designates. Create the other Supabase project separately. Keep distinct Upstash Redis databases, Turnstile widgets and Sentry projects for review and production. Never share users, database logins, cache, codes, DSNs or signing material between them. Do not create messaging or streaming accounts for the initial preview. Set up an external uptime monitor only after the operator owns the endpoint. Configure these controls before the first invitation.
 
 ## 3. Account controls
 
@@ -26,7 +26,7 @@ In Vercel Firewall use managed protections, deny methods outside GET, HEAD and P
 
 ## 4. Provision PostgreSQL and staff
 
-In a fresh Supabase project, select the approved region, enforce the settings above and use a secured administrator connection solely for migration. In [Connect](https://supabase.com/docs/guides/database/connecting-to-postgres) get a direct or session pool connection for migrations. Configure a local libpq service called mama_review_admin in a protected file with certificate verification and an external password store. Do not paste a password into commands or history. Check the selected project before executing anything. Repeat independently using a production service alias when authorised.
+Check that the selected database is empty of campaign tables and that mama_app is unused. If either exists, compare R44 and review the schema before any action. In a fresh Supabase project, confirm the approved region, enforce the settings above and use a secured administrator connection solely for migration. In [Connect](https://supabase.com/docs/guides/database/connecting-to-postgres) get a direct or session pool connection for migrations. Configure a local libpq service called mama_review_admin in a protected file with certificate verification and an external password store. Do not paste a password into commands or history. Check the selected project before executing anything. Repeat independently using a production service alias when authorised.
 
 ~~~sh
 psql "service=mama_review_admin" -X -v ON_ERROR_STOP=1 -c "select current_database(),current_user"
@@ -42,6 +42,8 @@ grant mama_app to mama_runtime;
 select count(*) from pg_class where relnamespace = 'campaign'::regnamespace and relkind='r' and relrowsecurity;
 select season, flags from campaign.settings;
 ~~~
+
+If using the Supabase SQL Editor instead of psql, inspect and execute the entire [campaign schema](../supabase/migrations/20261227035750_campaign.sql) then [poll tally](../supabase/migrations/20261227042914_poll_tally.sql) once, in that order, in the selected empty project. The interactive backslash commands in this guide require psql. Never enter a password in the SQL Editor history. Do not use both migration paths.
 
 Expect 34 RLS tables and pre-campaign with empty override settings. Confirm the runtime login can SET LOCAL ROLE mama_app within a transaction, cannot alter schema, cannot set any administrative role and cannot use unrelated project tables. The web server is the trusted issuer of SQL request identity. Never give its login to a browser. Validate transaction pooling, root certificate trust, query timeouts and RLS on the actual project.
 
@@ -59,7 +61,7 @@ Require exactly one insert. For removal set active false for the exact UUID, rev
 
 ## 5. Configure providers and variables
 
-Use Vercel Settings → Environment Variables, explicitly scoped to the right project and branch. Nothing uses NEXT_PUBLIC. Client-visible challenge site keys are returned by the server. Set build-time and runtime environments consistently and redeploy after changes.
+Use Vercel Settings → Environment Variables, explicitly scoped to the right project and branch. Only the Supabase URL and publishable key use NEXT_PUBLIC. Those values are public configuration. Never put a privileged key there. Client-visible challenge site keys are returned by the server. Set build-time and runtime environments consistently and redeploy after changes.
 
 |Name|Value and source|
 |---|---|
@@ -68,8 +70,8 @@ Use Vercel Settings → Environment Variables, explicitly scoped to the right pr
 |SESSION_SECRET|Fresh high-entropy server signing material from the environment vault, at least 32 characters. Rotation invalidates cookies.|
 |PREVIEW_CODE|Review only. Random shared secret of 16–128 characters. Use a separate private channel, rotate after review. Remove entirely in production.|
 |PREVIEW_EXTRAS|Optional true only in review, otherwise false. Enables selected demonstrations before settings are customised.|
-|SUPABASE_URL|Project Settings → API, project HTTPS URL.|
-|SUPABASE_PUBLISHABLE_KEY|Project API Keys → publishable key. Never a service or secret key.|
+|NEXT_PUBLIC_SUPABASE_URL|Project Settings → API, project HTTPS URL.|
+|NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY|Project API Keys → publishable key. Never a service or secret key.|
 |DATABASE_URL|Connect → Transaction pooler. Substitute the dedicated mama_runtime login with its project suffix and encoded password. Use the given host and port. No query string. TLS verification is enabled in the adapter.|
 |UPSTASH_REDIS_REST_URL|Upstash database Details → REST HTTPS endpoint. Use a dedicated regional cache near compute.|
 |UPSTASH_REDIS_REST_TOKEN|REST read/write token of that same database. Store privately. Verify transactions and Lua are permitted.|

@@ -13,3 +13,7 @@ pnpm start
 Open http://127.0.0.1:3000. Local mode binds to loopback. The SQL migration runs in disposable PGlite on the first write or staff request. Data resets with the process. Use /staff and a labelled local role. Never enter real personal information. Use pnpm dev for development and rerun pnpm assets after editing browser code.
 
 Install Chromium with pnpm exec playwright install chromium, then run pnpm verify for the local release checks. See [test scope](docs/delivery/test-report.md) and [open decisions](docs/registers/questions.md). Do not deploy a local build.
+
+## Supabase
+
+Only NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY belong in the client configuration. The original checkout has these in an ignored local file. Clones need no keys for local tests. See [setup](docs/SETUP-REQUIRED.md) for the two migrations, isolated environments, remaining server settings and TOTP enrolment. [Staff session design](docs/security/roles.md) explains the server and browser helpers. Public pages do not query a database on arrival.

@@ -28,4 +28,9 @@ Implemented the public hubs, optional activities, preview controls and five staf
 
 fa2f962 passed clean-clone pnpm verify, production sample exclusion, local access checks, 12 browser cases and 24 k6 reads. R47 records counts and gaps. No critical or high finding observed in the executed subset. Full hardening, external dependencies, actual phones and staging capacity remain unverified. Next complete the developer and client handoff.
 
+
+## Phase 6 · Developer handoff and owner-requested Supabase integration
+
+SETUP, REVIEW, COVER and R47 are available. The production build and protected 360 px review passed locally. After follow-up, Supabase public configuration was validated in an ignored local file. Added the client, server and Proxy helpers, preserved MFA and tested the provider boundary with a local double. At 542594c the clean checkout passed 23 Vitest and 13 browser cases. k6 passed all 24 local checks. No real account queries, schema changes, hosted setup, push, client link or deployment. Superior accepted project and progress context under the explicit owner exception. This is a local completion claim. Next use SETUP to select the project environment, check the migrations and grants, enrol staff and complete the release checklist.
+
 Covers F-01–14, X-01–22, D-01–13.

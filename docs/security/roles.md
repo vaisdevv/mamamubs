@@ -19,4 +19,11 @@ Staff identities are invite only. Require independently verified authenticator a
 
 No role can export raw contacts, grant itself a role, modify audit history, publish a private message or remove ownership through this client. Enrol staff by verified UUID in the restricted database. Revoke the staff record first, end provider sessions, remove project access and check denial immediately. Require fresh MFA for any future export. Separate preview access never grants staff rights.
 
+
+## Supabase session flow
+
+The [Next.js Proxy](https://nextjs.org/docs/app/api-reference/file-conventions/proxy) calls the [Supabase SSR](https://supabase.com/docs/guides/auth/server-side/creating-a-client) refresh path for staff. It skips public state loads and local fixtures. Route handlers require a signed 15-minute application cookie, a corresponding Redis binding, signed claims with the same account and session, unexpired AAL2, a current provider user and an active campaign.staff_user assignment. A refresh cannot extend the application expiry. Redis stores account and session IDs for this binding. Server-only token cookies are HttpOnly, Secure and SameSite Strict. All private responses use no-store. Sign-out removes the binding and clears cookies.
+
+Use utils/supabase/server.ts with the request cookie store for server calls. The optional browser factory is for future public, explicitly permitted features only. No visitor page uses it. The strict CSP intentionally limits connections. Any browser data access would require a separate review of origin policy, grants and exposure. Never pass a staff refresh token to the browser helper. The trial application uses local PGlite roles even when public Supabase variables exist.
+
 Covers D-01–13.

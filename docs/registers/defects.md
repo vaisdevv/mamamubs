@@ -14,4 +14,7 @@ D02 · Closed locally. Next regenerates next-env.d.ts with its own formatting. S
 
 D03 · Initial optional activity test correctly failed with zero public totals after a valid poll response. Row-level protection hid individual responses from the visitor projection. A second migration updates counts after actual inserts and denies application counter writes. Retained the failing journey and added a SQL test for duplicate devices and private ballot rows. This is an informal topic poll only.
 
+
+D03 retest · Passed in the final suite. The preview journey observed the updated count and the independent SQL regression verified duplicate and privacy behaviour.
+
 Covers F-01–14, X-01–22, D-01–13.

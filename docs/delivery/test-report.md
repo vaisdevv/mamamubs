@@ -4,7 +4,24 @@ ID R47 · Open record · v1 · Owner Engineering · 27 December 2026 · Inputs 1
 
 Open decisions are tracked in [P07](../registers/questions.md). See the [index](../INDEX.md) for linked IDs.
 
-## Local evidence · fa2f962
+## Latest local run · 542594c
+
+**Release remains on hold.** On the isolated checkout, frozen offline installation with the updated lockfile succeeded. No .env.local or real credentials were copied. This revision includes both migrations, structured approval gates, poll correction and SSR refresh. The earlier baseline is retained below to distinguish the runs.
+
+|Test|Observed on 27 December 2026|
+|---|---|
+|pnpm verify|Exit 0, including fresh Next build, 61 paths, 299 catalogue links, format, lint, types, tests, budget and dependency audit|
+|Vitest|23 passed in three files. 17 database and policy, 2 editorial, 4 Supabase session tests.|
+|Playwright|13 passed with one worker. Added informal poll tally, preview map, kit, trivia, polling and after-season regression. Includes axe, role, review, duplicate and offline checks.|
+|Performance|121,217 bytes including 85,291 bytes JS on the standard build. One throttled Chromium LCP of 732 ms.|
+|APP_MODE=production pnpm build|Exit 0. Next Proxy recognised. 120,097 bytes home and 84,171 bytes JS. No sample markers detected by the build guard.|
+|k6 2.4.0|Fresh loopback run on the production-compiled shell with two virtual users. 24/24, 3.52 requests/s, p95 119.28 ms, zero HTTP failures.|
+|pnpm audit|No known vulnerabilities reported. This is a registry snapshot.|
+|Remaining provider proof|The SSR test uses an in-process mock response to check cookie propagation. No hosted connection or privileged migration, production provider session, or real staff login tested.|
+
+Database evidence includes a 34-table RLS check, a table-grant allowlist, column-update checks, AAL1 and the role matrix on sensitive operations. The tally trigger test proves a repeated device increments once, the visitor cannot read poll response identities and the runtime cannot edit the count. It does not prove every role/action pair against live Supabase. The client-side QR, photo, notification and later-feature limits are recorded in [COVER](coverage.md).
+
+## Earlier local evidence · fa2f962
 
 **Public release on hold.** Clean local checkout from a Git bundle, no remote, filtered process environment. Windows, Node 24.13.0, pnpm 12.31.0, Next 16.5.3, disposable PGlite PostgreSQL, one Chromium worker. All application requests stayed on loopback. Package and advisory lookups used the public registry. The original worktree stayed clean. No hosted GitHub Actions run or production credentials.
 

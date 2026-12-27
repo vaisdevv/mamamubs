@@ -11,4 +11,7 @@ Run pnpm licenses list --json to regenerate locally. The Windows resolution incl
 
 Version evidence on 27 December 2026 used npm latest metadata with [Next installation](https://nextjs.org/docs/app/getting-started/installation), [pnpm](https://pnpm.io/installation), [Tailwind](https://tailwindcss.com/docs/installation/framework-guides/nextjs), [Zod](https://zod.dev), [Vitest](https://vitest.dev/guide/), [Playwright](https://playwright.dev/docs/intro) and [k6](https://grafana.com/docs/k6/latest/set-up/install-k6/). See ADR-10 for TypeScript 6.0.3 versus 7.1.2. The typescript-eslint 8.77.0 peer range ends before 6.1. All direct package versions are in package.json and resolutions in pnpm-lock.yaml.
 
+
+Auth integration · @supabase/supabase-js 2.121.0 and @supabase/ssr 0.12.7 are direct pins. Existing agent guidance was available locally. No global skill installation or second lockfile is required.
+
 Covers F-01–14, X-01–22, D-01–13.
