@@ -66,4 +66,7 @@ Unverified gates include local Supabase CLI stack (Docker unavailable), actual A
 
 Reproduce from README. Run local k6 separately with a disposable production build in local mode on 127.0.0.1 port 3181 and k6 run --no-usage-report load/smoke.js. Use a fresh process and synthetic data. Keep staging and production disconnected.
 
+
+Follow-up local check on the refreshed main checkout · The footer install action opened onboarding. A guest submitted a question, a manager approved it and selected it in the live studio. The viewer saw the featured question at 360 px and received only one audio track in Audio only mode. Ending the session removed the player. Two isolated Chromium contexts used synthetic media. The local server was restarted after rehearsal to clear test records.
+
 Covers F-01–14, X-01–22, D-01–13.
