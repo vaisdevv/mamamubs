@@ -33,4 +33,9 @@ fa2f962 passed clean-clone pnpm verify, production sample exclusion, local acces
 
 SETUP, REVIEW, COVER and R47 are available. The production build and protected 360 px review passed locally. After follow-up, Supabase public configuration was validated in an ignored local file. Added the client, server and Proxy helpers, preserved MFA and tested the provider boundary with a local double. At 542594c the clean checkout passed 23 Vitest and 13 browser cases. k6 passed all 24 local checks. No real account queries, schema changes, hosted setup, push, client link or deployment. Superior accepted project and progress context under the explicit owner exception. This is a local completion claim. Next use SETUP to select the project environment, check the migrations and grants, enrol staff and complete the release checklist.
 
+
+## Community extension · 27 December 2026
+
+Implemented /chat, private opt-in profiles, the existing moderation workflow for chat, internal references, five reactions, local Campus pairs, manager studio and viewer, PWA installation and offline fallback. Added a third migration. The isolated checkout passed 31 unit/integration cases and 18 browser cases. The production build and bounded k6 rehearsals passed. R47 documents synthetic coverage and remaining limits. No hosting, production contact capture, real streaming input, 10,000-user load, live database change or deployment. Next use COMMUNITY and SETUP for reviewed provisioning and real-device testing.
+
 Covers F-01–14, X-01–22, D-01–13.

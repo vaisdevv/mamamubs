@@ -4,7 +4,24 @@ ID R47 · Open record · v1 · Owner Engineering · 27 December 2026 · Inputs 1
 
 Open decisions are tracked in [P07](../registers/questions.md). See the [index](../INDEX.md) for linked IDs.
 
-## Latest local run · 542594c
+## Community run · 3d16a83, d09c744 and 5bf0af4
+
+**Local evidence only.** The isolated checkout used a frozen offline install, no secrets, no remote and synthetic fixtures. Thirty-one Vitest cases passed across four files. All 18 Chromium journeys passed in the full rerun. The separate production build passed including sample exclusion. Formatting, ESLint, TypeScript and dependency audit passed. No known vulnerabilities were reported by the registry check.
+
+|Area|Observation|
+|---|---|
+|Chat|Guest submission with agenda reference, approval, reply, one reaction and withdrawal across visitor and publicity sessions. Repeat and permuted reaction events compared with distinct counts.|
+|Privacy|Optional fictional details, People visibility, erasure, rejection of unknown fields and unsigned control requests, role and owner checks. 35 campaign tables checked for RLS.|
+|Studio|Chromium fake microphone and camera. The manager previewed, published and stopped a local session. Another browser session decoded frames with a nonzero width and advancing playback. A downloaded recording was non-empty. The player disappeared after stop. The after-season gate blocked camera start before the campaign rehearsal.|
+|PWA|Manifest, PNG dimensions, install menu, Cache Storage allowlist and offline navigation checked. No claim of a physical installation.|
+|Performance|776 ms LCP on the throttled local Chromium test. Production Home estimate 125,367 bytes including 87,579 bytes JS. Worker, icons, manifest and offline page add 21,180 bytes using the same gzip estimator, totalling 146,547 bytes before dynamic API data and headers.|
+|k6|Local port 3181 with the production-compiled assets. Two virtual users, 24/24 page checks, p95 145.67 ms. Four virtual users, 32/32 room checks, p95 15.37 ms at 3.78 requests/s. Four initial reads and 28/28 unchanged 304 responses with no body on a quiet board. No real edge-cache hit rate measured.|
+
+The first integrated run exposed a test-order assumption. The previous journey left the site in the after season. The updated test asserts the correct refusal, then uses the manager UI to enter a permitted season before requesting media. No policy was relaxed. An initial k6 options warning was resolved by setting maximum duration on explicit per-user scenarios. Both workloads were rerun.
+
+The new tests do not validate managed WHIP/WHEP delivery, cellular NAT traversal, provider access controls, real camera hardware, signed hosted accounts, production Redis scripts or Supabase policies, live captions, personal-data approval, installation on every browser, moderation throughput, burst joins or sustained 10,000-viewer service. Do not run load tests against a live site. See [the runbook](../operations/community.md) and [capacity reasoning](../architecture/adr/11.md).
+
+## Earlier local run · 542594c
 
 **Release remains on hold.** On the isolated checkout, frozen offline installation with the updated lockfile succeeded. No .env.local or real credentials were copied. This revision includes both migrations, structured approval gates, poll correction and SSR refresh. The earlier baseline is retained below to distinguish the runs.
 

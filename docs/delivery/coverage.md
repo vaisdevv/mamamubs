@@ -56,4 +56,15 @@ Local describes a working path in this repository. Partial marks a subset. Gated
 |D-12|Moderation|Partial|Roles, audit history, publication and moderation controls.|No role administration UI. Provision using SETUP.|
 |D-13|Alerts|Partial|Queue threshold prompt.|No automated severity detection or real-time notification.|
 
+
+## Community extension
+
+|Surface|Available locally|Pending outside the repository|
+|---|---|---|
+|Chat|Optional guest entry, private details and erasure, moderation, Q&A, internal references, reactions, matching game|Consent approval, registration, operational moderation, scheduled data expiry|
+|Studio|Camera and microphone preview, live controls, clip download, question selection, guarded viewer and audio-only option|Provider, long-session planning, device/network checks, captions|
+|Installation|Manifest, icons, standalone mode, menu, native install handling and safe offline fallback|Actual OS and browser acceptance|
+
+See [COMMUNITY](../operations/community.md) for instructions and [R47](test-report.md) for coverage limits.
+
 Covers F-01–14, X-01–22, D-01–13.
