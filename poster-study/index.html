@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Mama MUBS — Data. Lunch. Work.</title>
+    <link rel="preload" href="/anton.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/press.css" />
+    <script defer src="/ink.js"></script>
+    <script defer src="/quiz-data.js"></script>
+    <script defer src="/review.js"></script>
+  </head>
+  <body class="edition-EDITION">
+    <header>
+      <a href="#opening" class="mast" aria-label="Mama MUBS home">MAMA <span>MUBS</span></a>
+      <button id="menu" aria-expanded="false" aria-controls="pages">Menu <i aria-hidden="true"></i></button>
+      <nav id="pages" aria-label="Review menu" hidden>
+        <a href="#opening">Data. Lunch. Work.</a>
+        <a href="#lunch">Canteen receipt</a>
+        <a href="#quiz">Take the quiz</a>
+        <a class="edition-link" href="/?v=OTHER">Compare version OTHER</a>
+      </nav>
+    </header>
+    <main>
+      <div id="story">
+        <section id="opening" class="view" aria-labelledby="big">
+          <h1 id="big" class="stack" tabindex="-1" aria-label="Data. Lunch. Work." aria-describedby="meaning">
+            <span>DATA.<canvas aria-hidden="true"></canvas></span>
+            <span>LUNCH.<canvas aria-hidden="true"></canvas></span>
+            <span>WORK.<canvas aria-hidden="true"></canvas></span>
+          </h1>
+          <p id="meaning" class="sr">Wi-Fi and data, canteen prices, internships and jobs.</p>
+          <div class="identity">
+            <div class="candidate">
+              <strong>Hadilah Nanganda</strong><span>MUBS Guild President candidate</span>
+            </div>
+            <a class="go" href="#quiz">Take the quiz <span class="arrow" aria-hidden="true">→</span></a>
+            <div class="secondary">
+              <span>10 questions · No sign-up</span><a href="#lunch">Explore lunch ↓</a>
+            </div>
+          </div>
+        </section>
+        <section class="view" id="lunch" aria-labelledby="issue">
+          <h2 id="issue" tabindex="-1">LUNCH.</h2>
+          <div class="printer">
+            <div class="slot"></div>
+            <div class="receipt">
+              <div class="stub">MUBS · NAKAWA</div>
+              <h3>CANTEEN CHECK</h3>
+              <div class="rule"></div>
+              <p>Before I order</p>
+              <ul>
+                <li>Prices I can see</li>
+                <li>A choice of meals</li>
+                <li>Lunch I can afford</li>
+              </ul>
+              <div class="reveal" id="slip" aria-hidden="true">
+                <div>
+                  <div class="rule"></div>
+                  <p class="ask">What would make lunch more affordable for you?</p>
+                  <b class="printstamp">YOUR CALL</b>
+                </div>
+              </div>
+              <button id="pull" aria-expanded="false" aria-controls="slip">Pull the receipt ↓</button>
+            </div>
+          </div>
+          <div class="scene-bottom">
+            <a href="#opening">↑ Back to top</a
+            ><a class="go" href="#quiz">Take the quiz <span class="arrow" aria-hidden="true">→</span></a>
+          </div>
+        </section>
+      </div>
+      <section id="quiz" class="view" hidden aria-labelledby="prompt">
+        <div class="question-nav">
+          <button id="back">← Back</button>
+          <span id="step"></span>
+        </div>
+        <div class="prompt-block">
+          <p id="ask">How important is this to you?</p>
+          <h1 id="prompt" aria-describedby="ask step" tabindex="-1"></h1>
+        </div>
+        <div class="answers">
+          <button value="2">Very important</button>
+          <button value="1">Somewhat important</button>
+          <button value="0">Not a priority</button>
+        </div>
+        <p class="privacy">Your answers stay on this device.</p>
+      </section>
+      <section id="result" hidden aria-labelledby="result-title">
+        <h1 id="result-title" tabindex="-1" class="sr">Your priorities poster</h1>
+        <canvas id="poster" width="1080" height="1920" role="img"></canvas>
+        <div class="tools">
+          <button id="download" class="go">Save poster <span aria-hidden="true">↓</span></button>
+          <button id="share">Share poster ↗</button>
+          <p id="status" role="status"></p>
+          <p>
+            For WhatsApp Status, save the poster and add it to your status. Only your priorities appear on it.
+          </p>
+          <p class="needed">[NEEDED: approved public quiz link]</p>
+          <button id="another">Start over</button>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
