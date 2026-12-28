@@ -53,12 +53,72 @@ test('interest quiz and sharing without a score', async ({ page }) => {
   await page.goto('/');
   await page.getByText('Take the quiz').click();
   for (let i = 0; i < 10; i++) await button(page, 'Very important').click();
-  await expect(page.getByText('Your interests')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Your interests' })).toBeFocused();
   await expect(page.locator('main')).not.toContainText(/agree on|match score/i);
+  await expect(page.locator('.topic-route a')).toHaveCount(4);
+  await expect(button(page, 'Send interest')).toBeDisabled();
+  await page.getByLabel('Which interest would you like to send?').selectOption('Canteen prices');
+  await expect(button(page, 'Send interest · Canteen prices')).toBeEnabled();
+  const sent = page.waitForRequest(
+    (r) => r.url().endsWith('/api/action') && r.postDataJSON()?.action === 'interest',
+  );
   await page.getByRole('button', { name: /Send interest/ }).click();
+  expect((await sent).postDataJSON()).toEqual({
+    action: 'interest',
+    topic: 'Canteen prices',
+    key: expect.any(String),
+  });
   await expect(button(page, 'Interest shared')).toBeVisible();
   await button(page, 'Share').click();
   await expect(page.getByLabel('Public link')).toHaveValue(/\/quiz$/);
+});
+test('topic links, filter history and the question form keep the student’s selection', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('link', { name: /In the lunch queue/ }).click();
+  await expect(page.getByRole('heading', { name: 'Canteen prices' })).toBeVisible();
+  await button(page, 'Wi-Fi and data').click();
+  await expect(page).toHaveURL(/agenda\?topic=0$/);
+  await page.goBack();
+  await expect(button(page, 'Canteen prices')).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('link', { name: 'Ask Hadilah' }).click();
+  await expect(page.getByRole('combobox', { name: 'Topic', exact: true })).toHaveValue('1');
+  const field = page.getByRole('textbox');
+  await field.fill('Hi');
+  await button(page, 'Send for review').click();
+  await expect(field).toBeFocused();
+  await expect(field).toHaveValue('Hi');
+  await expect(page.getByRole('alert')).toHaveText('Enter at least three characters.');
+  await field.fill('Sample question about prices');
+  await expect(field).toHaveAttribute('aria-invalid', 'false');
+});
+test('keyboard quiz supports back, no preference and restart without a submission', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const posts: string[] = [];
+  page.on('request', (r) => {
+    if (r.method() === 'POST') posts.push(r.url());
+  });
+  await page.goto('/');
+  await page.keyboard.press('Tab');
+  await expect(page.getByText('Skip to content')).toBeFocused();
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
+  await expect(page.getByText('Take the quiz')).toBeFocused();
+  await page.keyboard.press('Enter');
+  await button(page, 'Somewhat important').press('Enter');
+  await button(page, 'Back').press('Enter');
+  for (let i = 1; i <= 10; i++) {
+    await expect(page.getByText('Question ' + i + ' of 10')).toBeVisible();
+    await expect(page.locator('h1')).toBeFocused();
+    for (let j = 0; j < 3; j++) await page.keyboard.press('Tab');
+    await expect(button(page, 'Not a priority')).toBeFocused();
+    await page.keyboard.press('Enter');
+  }
+  await expect(page.getByText(/No strong preference/)).toBeVisible();
+  await expect(page.getByRole('button', { name: /Send interest/ })).toHaveCount(0);
+  await button(page, 'Start over').press('Enter');
+  await expect(page.getByText('Question 1 of 10')).toBeVisible();
+  expect(posts).toEqual([]);
 });
 test('moderation, anonymous and private questions, publication and withdrawal', async ({ browser, page }) => {
   await page.goto('/voice?tab=ask');

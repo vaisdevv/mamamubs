@@ -97,8 +97,10 @@ function Navigation({ s, path }: { s: State; path: Path }) {
     ['/', 'Home'],
     ['/meet', 'Meet Hadilah'],
     ['/agenda', 'Agenda'],
-    ['/voice', 'Campus Voice'],
   ];
+  if (poll) links.push(['/vote-day', 'Vote Day']);
+  else if (quiz) links.push(['/quiz', 'Quiz']);
+  links.push(['/voice', 'Campus Voice']);
   if (s.flags.chat || s.broadcast) links.push(['/chat', s.broadcast ? 'Live chat' : 'Chat']);
   if (s.flags.events && (s.preview || s.editorial?.sessions.length)) links.push(['/events', 'Events']);
   const nav = ([href, label]: [string, string]) => (
@@ -118,8 +120,8 @@ function Navigation({ s, path }: { s: State; path: Path }) {
             {links.map(nav)}
           </nav>
           <div className="right">
-            <a className="btn black join" href="/join">
-              Join In <ArrowUpRight />
+            <a className="btn black join" href="/join" aria-current={path === '/join' ? 'page' : undefined}>
+              Join in <ArrowUpRight />
             </a>
             <button
               className="icon"
@@ -132,7 +134,7 @@ function Navigation({ s, path }: { s: State; path: Path }) {
           </div>
         </div>
       </header>
-      <dialog id="site-menu" ref={dialog}>
+      <dialog id="site-menu" ref={dialog} aria-label="Site menu">
         <div className="between">
           <strong>Menu</strong>
           <button aria-label="Close menu" onClick={() => dialog.current?.close()}>
@@ -141,8 +143,8 @@ function Navigation({ s, path }: { s: State; path: Path }) {
         </div>
         <nav className="stack" aria-label="More">
           {links.map(nav)}
-          {quiz && nav(['/quiz', 'Quiz'])}
-          {nav(['/join', 'Join In'])}
+          {poll && quiz && nav(['/quiz', 'Quiz'])}
+          {nav(['/join', 'Join in'])}
           {nav(['/privacy', 'Privacy & terms'])}
         </nav>
         <Install />

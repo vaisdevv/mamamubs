@@ -38,4 +38,8 @@ SETUP, REVIEW, COVER and R47 are available. The production build and protected 3
 
 Implemented /chat, private opt-in profiles, the existing moderation workflow for chat, internal references, five reactions, local Campus pairs, manager studio and viewer, PWA installation and offline fallback. Added a third migration. The isolated checkout passed 31 unit/integration cases and 18 browser cases. The production build and bounded k6 rehearsals passed. R47 documents synthetic coverage and remaining limits. No hosting, production contact capture, real streaming input, 10,000-user load, live database change or deployment. Next use COMMUNITY and SETUP for reviewed provisioning and real-device testing.
 
+## Integrated student experience · 28 December 2026
+
+Combined the notebook, day-in-Nakawa route and poster typography across Home, Agenda and Quiz. Added explicit choice on ties, keyboard focus between questions, filter history, topic-aware issue and question links, inline validation and a scoped copy fallback. Public routes retain the existing season and permission gates. The local build, 31 unit tests and 20 browser cases passed. See the [design review](../delivery/design-review.md) for test conditions, performance variation, evidence gaps and the five-student script. Next obtain independent assessment on real devices, including a screen reader, and complete content and release approvals. No hosted deployment or database migration.
+
 Covers F-01–14, X-01–22, D-01–13.

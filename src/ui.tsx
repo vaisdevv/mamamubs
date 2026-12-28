@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, type FormEvent } from 'react';
+import { createContext, useContext, useRef, useState, type FormEvent } from 'react';
 import type { Action, Path, State } from './contracts';
 import { Share2, Copy, Check } from 'lucide-react';
 export type Command = Action extends infer T ? (T extends { key: string } ? Omit<T, 'key'> : T) : never;
@@ -19,12 +19,22 @@ export function Fields(e: FormEvent<HTMLFormElement>) {
 export const title = (s: string) => s.replace(/-/g, ' ').replace(/^\w/, (c) => c.toUpperCase());
 export function Share({ href, label }: { href: string; label: string }) {
   const { s } = useSite();
+  const input = useRef<HTMLInputElement>(null);
+  const [manual, setManual] = useState(false);
   const [open, set] = useState(false),
     [copied, copy] = useState(false);
   const url = typeof window === 'undefined' ? '' : new URL(href, location.origin).href;
   return (
     <div className="share">
-      <button className="soft" aria-expanded={open} onClick={() => set(!open)}>
+      <button
+        className="soft"
+        aria-expanded={open}
+        onClick={() => {
+          set(!open);
+          copy(false);
+          setManual(false);
+        }}
+      >
         <Share2 /> Share
       </button>
       {open && (
@@ -34,20 +44,30 @@ export function Share({ href, label }: { href: string; label: string }) {
               Discuss in chat
             </a>
           )}
-          <input aria-label="Public link" readOnly value={url} onFocus={(e) => e.target.select()} />
+          <input
+            ref={input}
+            aria-label="Public link"
+            readOnly
+            value={url}
+            onFocus={(e) => e.target.select()}
+          />
           <button
             onClick={async () => {
               try {
                 await navigator.clipboard.writeText(url);
+                setManual(false);
                 copy(true);
               } catch {
-                document.querySelector<HTMLInputElement>('.shareBox input')?.select();
+                input.current?.focus();
+                input.current?.select();
+                setManual(true);
               }
             }}
           >
             {copied ? <Check /> : <Copy />}
             {copied ? 'Copied' : 'Copy link'}
           </button>
+          {manual && <small role="status">Use your device’s Copy command on the selected link.</small>}
           <a
             rel="noreferrer"
             target="_blank"

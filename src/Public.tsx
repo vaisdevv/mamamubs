@@ -1,23 +1,20 @@
 import { Voices, Commitments } from './Later';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ArrowUpRight,
   MoveRight,
-  Wifi,
-  Utensils,
-  BriefcaseBusiness,
+  LockKeyhole,
   ThumbsUp,
   MessagesSquare,
   ChevronRight,
   MapPin,
   Check,
-  MessageCircleQuestion,
   PenLine,
 } from 'lucide-react';
 import { topics, visible, type Item } from './contracts';
 import { Heading, useSite, Share, Fields, Empty } from './ui';
 import { Activity } from './activity';
-const icons = [Wifi, Utensils, BriefcaseBusiness];
+import { TopicRoute, TopicSketch } from './Topics';
 const details = [
   'Where is getting online hardest?',
   'What would make lunch more affordable?',
@@ -29,27 +26,6 @@ export function useQuery(k: string) {
     set(new URLSearchParams(location.search).get(k) || '');
   }, [k]);
   return v;
-}
-function Topics({ single = -1 }: { single?: number }) {
-  return (
-    <div className="tiles">
-      {icons.map(
-        (Icon, i) =>
-          (single < 0 || single === i) && (
-            <a className="topic panel" key={i} href={'/agenda?topic=' + i}>
-              <span className="between">
-                <span className="pict">
-                  <Icon />
-                </span>
-                <ArrowUpRight />
-              </span>
-              <h3>{topics[i]}</h3>
-              <p>{details[i]}</p>
-            </a>
-          ),
-      )}
-    </div>
-  );
 }
 function Article({ item }: { item: Item }) {
   const { s, send, busy } = useSite();
@@ -104,10 +80,18 @@ function Article({ item }: { item: Item }) {
 function Journal({ home = false }: { home?: boolean }) {
   const { s } = useSite();
   const posts = s.posts.filter((p) => p.category === 'journal');
-  if (!posts.length) return null;
+  if (!posts.length && home) return null;
   return (
-    <section>
+    <section id="journal">
       <h2>{home ? 'Latest updates' : 'Journal'}</h2>
+      {!posts.length && (
+        <Empty>
+          There are no journal updates yet.{' '}
+          <a className="textlink" href="/agenda">
+            Explore the agenda <MoveRight />
+          </a>
+        </Empty>
+      )}
       <div className="tiles">
         {posts.slice(0, home ? 2 : 40).map((p) => (
           <article className="panel" key={p.id} id={'post-' + p.id}>
@@ -131,57 +115,90 @@ function Home() {
   return (
     <>
       <section className="hero">
-        <div>
-          <p className="kicker">
-            {polling
-              ? s.preview
-                ? 'Sample · Polling week'
-                : 'Polling week'
-              : after
-                ? 'After polling'
-                : 'MUBS Guild President Candidate'}
-          </p>
+        <div className="opening">
+          <div className="byline">
+            <a href="/meet">
+              Hadilah Nanganda <ArrowUpRight aria-hidden="true" />
+            </a>
+            <span>MUBS Guild President candidate</span>
+          </div>
           <h1>
-            {after ? 'Thank you,' : polling ? 'Vote Day' : 'Hadilah'}
-            <br />
-            <span className="nameLine">
-              {after ? 'MUBS' : polling ? 'guide' : 'Nanganda'}
-              <span className="accent">.</span>
+            {after ? (
+              'Thank you, '
+            ) : polling ? (
+              'Vote Day '
+            ) : (
+              <>
+                What would
+                <br /> you change
+                <br /> at{' '}
+              </>
+            )}
+            <span className="marked">
+              {polling ? 'guide' : after ? 'MUBS' : 'MUBS?'}
+              <svg viewBox="0 0 263 23" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M2 16Q89 -4 259 6Q264 8 259 10Q108 7 4 21Q0 20 2 16M54 19Q147 7 219 13Q220 16 217 16Q153 14 55 22Z" />
+              </svg>
             </span>
           </h1>
           <p className="lead">
             {after
-              ? 'Thank you for sharing your ideas and experiences. Campus Voice is still open.'
+              ? 'Thank you for sharing your ideas and experiences.'
               : polling
-                ? 'Check your polling information and get ready.'
-                : 'Meet Mama MUBS, a second-year Business Administration student. What would you change about campus life?'}
+                ? s.preview
+                  ? 'Sample polling information for review.'
+                  : 'Check your polling information and get ready.'
+                : f.quiz
+                  ? 'Find your priorities in 10 questions.'
+                  : 'Explore the issues that matter to you.'}
           </p>
           <div className="actions">
-            <a className="btn main" href={polling ? '/vote-day' : f.quiz ? '/quiz' : '/voice'}>
-              {polling ? 'Open Vote Day' : f.quiz ? 'Take the quiz' : 'Campus Voice'} <MoveRight />
+            <a
+              className="btn main"
+              href={polling ? '/vote-day' : f.quiz ? '/quiz' : f.issues || f.ask ? '/voice' : '/agenda'}
+            >
+              {polling
+                ? 'Open Vote Day'
+                : f.quiz
+                  ? 'Take the quiz'
+                  : f.issues || f.ask
+                    ? 'Campus Voice'
+                    : 'Explore the agenda'}{' '}
+              <MoveRight aria-hidden="true" />
             </a>
-            <a className="textlink" href="/meet">
-              Meet Hadilah <ArrowUpRight />
-            </a>
+            {f.quiz && !polling && (
+              <span className="quiz-note">
+                <LockKeyhole aria-hidden="true" />{' '}
+                <span>
+                  No sign-up.
+                  <br />
+                  Answers stay on your device.
+                </span>
+              </span>
+            )}
           </div>
         </div>
-        <div className="art" aria-hidden="true">
-          <img src="/voice.svg" alt="" width="600" height="490" fetchPriority="high" />
-        </div>
-      </section>
-      <section className="priorities">
-        <div className="between">
-          <div>
-            <p className="kicker">The agenda</p>
-            <h2>
-              What matters on campus<span className="accent">?</span>
-            </h2>
+        <div className="notebook">
+          <div className="sheet-head">
+            <h2>A day in Nakawa</h2>
+            <svg
+              className="sun"
+              viewBox="0 0 72 42"
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.6"
+              strokeLinecap="round"
+            >
+              <path className="wash" d="M18 31a18 17 0 0 1 36-2Z" />
+              <path d="M20 30a16 15 0 0 1 32-1M6 32q30-3 60-2M17 38l25-1m6 0 7-.5M35 9V3m13 8 4-7m5 14 6-5m-3 11 9-1M23 12l-4-7m-6 14-6-4m4 11-8-1" />
+            </svg>
           </div>
-          <a className="textlink" href="/agenda">
-            Explore agenda <MoveRight />
+          <TopicRoute />
+          <a className="sheet-end textlink" href="/agenda">
+            Explore the agenda <MoveRight aria-hidden="true" />
           </a>
         </div>
-        <Topics />
       </section>
       {top.length > 0 && (
         <section>
@@ -193,37 +210,49 @@ function Home() {
           </div>
         </section>
       )}
-      <section className="split">
-        {f.issues && (
-          <a href="/voice" className="panel loud">
-            <MessagesSquare />
-            <h2>Fix My Campus</h2>
-            <p>Tell the team about a problem, or add your voice to a report.</p>
-            <span className="textlink">
-              Explore issues <MoveRight />
-            </span>
-          </a>
-        )}
-        {f.ask && (
-          <a className="panel" href="/voice?tab=ask">
-            <MessageCircleQuestion />
-            <h2>Ask Hadilah</h2>
-            <p>{answer?.body || 'Have a question about student life? Send it directly to the team.'}</p>
-            <span className="textlink">
-              {answer ? 'Read the answer' : 'Ask a question'} <MoveRight />
-            </span>
-          </a>
-        )}
-      </section>
-      {s.flags.chat && (
-        <a href="/chat" className="chat-link between">
-          <MessagesSquare />
-          <div>
-            <h2>Campus chat</h2>
-            <p>Join the conversation, react or play a round of Campus pairs.</p>
+      {(f.issues || f.ask || f.chat) && (
+        <section className="voice-index">
+          <div className="voice-title">
+            <img src="/voice.svg" alt="" width="600" height="490" loading="lazy" />
+            <h2>Campus Voice</h2>
           </div>
-          <ArrowUpRight />
-        </a>
+          <div className="voice-links">
+            {f.issues && (
+              <a href="/voice">
+                <div>
+                  <h3>Fix My Campus</h3>
+                  <p>
+                    {s.writable
+                      ? 'Report a problem or support an existing issue.'
+                      : 'Browse issues raised by students.'}
+                  </p>
+                </div>
+                <ArrowUpRight aria-hidden="true" />
+              </a>
+            )}
+            {f.ask && (
+              <a href={'/voice?tab=ask' + (answer ? '#item-' + answer.id : '')}>
+                <div>
+                  <h3>Ask Hadilah</h3>
+                  <p>
+                    {answer?.body ||
+                      (s.writable ? 'Send a question to the team.' : 'Read reviewed questions and answers.')}
+                  </p>
+                </div>
+                <ArrowUpRight aria-hidden="true" />
+              </a>
+            )}
+            {f.chat && (
+              <a href="/chat">
+                <div>
+                  <h3>Campus chat</h3>
+                  <p>Join the conversation or play Campus pairs.</p>
+                </div>
+                <ArrowUpRight aria-hidden="true" />
+              </a>
+            )}
+          </div>
+        </section>
       )}
       <Journal home />
       {s.posts.some((p) => p.category === 'opportunity') && (
@@ -239,60 +268,88 @@ function Home() {
         </p>
       )}
       <section className="joinstrip between">
-        <h2>Get involved</h2>
-        <a href="/join" className="btn">
-          Join In <MoveRight />
-        </a>
+        <h2>{f.quiz && !polling ? 'What matters to you?' : 'Get involved'}</h2>
+        <div className="row">
+          {f.quiz && !polling && (
+            <a href="/quiz" className="btn">
+              Find my priorities <MoveRight />
+            </a>
+          )}
+          <a href="/join" className="textlink">
+            Join in <ArrowUpRight />
+          </a>
+        </div>
       </section>
     </>
   );
 }
 function Agenda() {
   const { s } = useSite();
-  const val = useQuery('topic');
   const [selected, set] = useState(-1);
   useEffect(() => {
-    set(/^[012]$/.test(val) ? Number(val) : -1);
-  }, [val]);
+    const readTopic = () => {
+      const value = new URLSearchParams(location.search).get('topic') || '';
+      set(/^[012]$/.test(value) ? Number(value) : -1);
+    };
+    readTopic();
+    window.addEventListener('popstate', readTopic);
+    return () => window.removeEventListener('popstate', readTopic);
+  }, []);
+  function choose(index: number) {
+    if (selected === index) return;
+    const url = new URL(location.href);
+    url.hash = '';
+    if (index >= 0) url.searchParams.set('topic', String(index));
+    else url.searchParams.delete('topic');
+    history.pushState(null, '', url);
+    set(index);
+  }
   return (
     <>
       <Heading
         eyebrow="Agenda"
-        sub="Explore the three topics Hadilah has identified. These are questions for discussion."
+        sub="These are questions Hadilah is asking students. Choose a topic to explore it."
       >
-        Ideas we’re listening on
+        What matters on campus
       </Heading>
-      <div className="row filters">
+      <div className="row filters" role="group" aria-label="Filter the agenda">
         {['All topics', ...topics.slice(0, 3)].map((t, i) => (
-          <button
-            key={t}
-            className="soft"
-            aria-pressed={selected === i - 1}
-            onClick={() => {
-              set(i - 1);
-              history.replaceState(null, '', i ? '/agenda?topic=' + (i - 1) : '/agenda');
-            }}
-          >
+          <button key={t} className="soft" aria-pressed={selected === i - 1} onClick={() => choose(i - 1)}>
             {t}
           </button>
         ))}
       </div>
-      {selected < 0 ? (
-        <Topics />
-      ) : (
-        <article className="panel">
-          <h2>{topics[selected]}</h2>
-          <p>{details[selected]}</p>
-          <div className="row">
-            {s.flags.issues && (
-              <a className="btn" href={'/voice?topic=' + selected}>
-                Share an issue <MoveRight />
-              </a>
-            )}
-            <Share label={topics[selected]} href={'/agenda?topic=' + selected} />
-          </div>
-        </article>
-      )}
+      <div className="agenda-content">
+        {selected < 0 ? (
+          <TopicRoute />
+        ) : (
+          <article className="panel subject" key={selected}>
+            <div className="between">
+              <h2>{topics[selected]}</h2>
+              <TopicSketch index={selected} />
+            </div>
+            <p>{details[selected]}</p>
+            <div className="row">
+              {s.flags.issues && s.writable && (
+                <a className="btn" href={'/voice?topic=' + selected}>
+                  Share an issue <MoveRight />
+                </a>
+              )}
+              {s.flags.ask && s.writable && (
+                <a className="textlink" href={'/voice?tab=ask&topic=' + selected}>
+                  Ask Hadilah <ArrowUpRight />
+                </a>
+              )}
+              <Share label={topics[selected]} href={'/agenda?topic=' + selected} />
+            </div>
+          </article>
+        )}
+        {s.flags.quiz && (
+          <a className="textlink" href="/quiz">
+            Take the quiz <MoveRight />
+          </a>
+        )}
+      </div>
       <Commitments topic={selected} />
       <details>
         <summary>What can a Guild President do?</summary>
@@ -308,6 +365,8 @@ export function Submission({ kind }: { kind: 'issue' | 'question' | 'visit' }) {
   const { busy, send, s, ready } = useSite(),
     v = useQuery('topic');
   const [done, finish] = useState(false);
+  const [error, setError] = useState('');
+  const message = useRef<HTMLTextAreaElement>(null);
   if (!ready) return <p role="status">Loading form…</p>;
   if (!s.writable) return <Empty>Submissions are currently closed. You can still explore the agenda.</Empty>;
   const visit = kind === 'visit',
@@ -315,8 +374,8 @@ export function Submission({ kind }: { kind: 'issue' | 'question' | 'visit' }) {
   if (done)
     return (
       <div className="panel">
-        <h3>Sent for review</h3>
-        <p>The team will check your message before anything appears publicly.</p>
+        <h2>Sent for review</h2>
+        <p>The team will review your message. Private messages stay with the team.</p>
         <button className="soft" onClick={() => finish(false)}>
           Send another
         </button>
@@ -327,11 +386,19 @@ export function Submission({ kind }: { kind: 'issue' | 'question' | 'visit' }) {
       className="panel"
       onSubmit={async (e) => {
         const data = Fields(e);
+        const body = data('body');
+        if (body.length < 3 || /(?:\d[ .()+-]*){8}/.test(body)) {
+          setError(
+            body.length < 3 ? 'Enter at least three characters.' : 'Remove phone numbers and try again.',
+          );
+          message.current?.focus();
+          return;
+        }
         const ok = await send({
           action: 'submit',
           kind,
           topic: topics[Number(data('topic'))] || 'Other',
-          body: data('body'),
+          body,
           private: visit || !!data('private'),
         });
         if (ok) finish(true);
@@ -354,11 +421,17 @@ export function Submission({ kind }: { kind: 'issue' | 'question' | 'visit' }) {
         {visit ? 'Which class, club or hostel?' : question ? 'Your question' : 'What needs fixing?'}
         <textarea
           name="body"
-          minLength={3}
+          ref={message}
+          aria-invalid={!!error}
+          aria-describedby="message-note message-error"
+          onInput={() => setError('')}
           maxLength={500}
           required
           placeholder="Leave out names and contact details."
         />
+        <span className="form-error" id="message-error" role="alert">
+          {error}
+        </span>
       </label>
       {!visit && (
         <label className="choice">
@@ -366,18 +439,19 @@ export function Submission({ kind }: { kind: 'issue' | 'question' | 'visit' }) {
           Send privately to the team
         </label>
       )}
-      <small>
+      <small id="message-note">
         Anonymous · {visit ? 'Private' : 'Reviewed before publishing'} · 500 characters maximum.{' '}
         <a href="/privacy">Privacy</a>
       </small>
       <button disabled={busy} className="btn">
-        {visit ? 'Request a visit' : 'Send for review'} <MoveRight />
+        {busy ? 'Sending…' : visit ? 'Request a visit' : 'Send for review'} <MoveRight />
       </button>
     </form>
   );
 }
 function Voice() {
   const { s } = useSite(),
+    topic = useQuery('topic'),
     ask = useQuery('tab');
   const f = visible(s.season, s.flags);
   const tabs = [...(f.issues ? ['Issues'] : []), ...(f.ask ? ['Ask'] : []), ...(f.play ? ['Play'] : [])];
@@ -399,7 +473,7 @@ function Voice() {
         {tabs.map((t) => (
           <a
             key={t}
-            href={'/voice?tab=' + t.toLowerCase()}
+            href={'/voice?tab=' + t.toLowerCase() + (/^[0-2]$/.test(topic) ? '&topic=' + topic : '')}
             aria-current={tab === t ? 'page' : undefined}
             className="soft"
           >

@@ -6,6 +6,7 @@ allowBuilds:
   unrs-resolver: false
   "@sentry/cli": false
   "@tailwindcss/oxide": false
+  "@parcel/watcher": true
   protobufjs: false
   core-js: false
   msw: false
