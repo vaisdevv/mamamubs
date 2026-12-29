@@ -425,7 +425,7 @@ export function App({ path, gate }: { path: Path; gate: boolean }) {
               Live now · {s.broadcast.title} <MoveRight />
             </a>
           )}
-          <main id="main" className="wrap" tabIndex={-1}>
+          <main id="main" className={path === '/' ? 'home-page' : 'wrap'} tabIndex={-1}>
             <Suspense fallback={<p role="status">Loading…</p>}>
               {['/staff', '/quiz', '/kit', '/chat'].includes(path) ? (
                 !ready ? (

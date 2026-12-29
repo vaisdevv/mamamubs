@@ -38,7 +38,7 @@ function Article({ item }: { item: Item }) {
     }
   }, [item.id]);
   return (
-    <article className="panel" id={'item-' + item.id}>
+    <article className="panel campus-post" id={'item-' + item.id}>
       <strong className="label">{item.topic}</strong>
       <h3>{item.body}</h3>
       {item.answer && (
@@ -122,7 +122,7 @@ function Home() {
             </a>
             <span>MUBS Guild President candidate</span>
           </div>
-          <h1>
+          <h1 className="poster-heading">
             {after ? (
               'Thank you, '
             ) : polling ? (
@@ -141,6 +141,9 @@ function Home() {
               </svg>
             </span>
           </h1>
+          <div className="hero-art" aria-hidden="true">
+            <img src="/voice.svg" alt="" width="600" height="490" />
+          </div>
           <p className="lead">
             {after
               ? 'Thank you for sharing your ideas and experiences.'
@@ -170,17 +173,17 @@ function Home() {
               <span className="quiz-note">
                 <LockKeyhole aria-hidden="true" />{' '}
                 <span>
-                  No sign-up.
-                  <br />
+                  No sign-up. <br />
                   Answers stay on your device.
                 </span>
               </span>
             )}
           </div>
         </div>
-        <div className="notebook">
-          <div className="sheet-head">
-            <h2>A day in Nakawa</h2>
+      </section>
+      <section className="day">
+        <div className="between">
+          <h2>
             <svg
               className="sun"
               viewBox="0 0 72 42"
@@ -193,12 +196,13 @@ function Home() {
               <path className="wash" d="M18 31a18 17 0 0 1 36-2Z" />
               <path d="M20 30a16 15 0 0 1 32-1M6 32q30-3 60-2M17 38l25-1m6 0 7-.5M35 9V3m13 8 4-7m5 14 6-5m-3 11 9-1M23 12l-4-7m-6 14-6-4m4 11-8-1" />
             </svg>
-          </div>
-          <TopicRoute />
-          <a className="sheet-end textlink" href="/agenda">
+            A day in Nakawa
+          </h2>
+          <a className="textlink" href="/agenda">
             Explore the agenda <MoveRight aria-hidden="true" />
           </a>
         </div>
+        <TopicRoute />
       </section>
       {top.length > 0 && (
         <section>
@@ -213,7 +217,7 @@ function Home() {
       {(f.issues || f.ask || f.chat) && (
         <section className="voice-index">
           <div className="voice-title">
-            <img src="/voice.svg" alt="" width="600" height="490" loading="lazy" />
+            <MessagesSquare aria-hidden="true" />
             <h2>Campus Voice</h2>
           </div>
           <div className="voice-links">

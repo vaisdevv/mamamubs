@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, MoveRight } from 'lucide-react';
 import { useSite, Share, Empty } from './ui';
-import { TopicRoute } from './Topics';
+import { TopicRoute, TopicSketch } from './Topics';
+import { PrioritiesPoster } from './PrioritiesPoster';
 import { topics } from './contracts';
 const prompts = [
   'Reliable Wi-Fi where you study',
@@ -102,6 +103,7 @@ export default function Quiz() {
                 Choose a topic to explore.
               </p>
               <TopicRoute results={picks} />
+              <PrioritiesPoster picks={picks} />
             </div>
           ) : (
             <p>No strong preference. Explore all the topics.</p>
@@ -172,7 +174,20 @@ export default function Quiz() {
               Question {i + 1} of {prompts.length}
             </strong>
           </div>
-          <progress aria-label="Quiz progress" value={i + 1} max={prompts.length} />
+          <div
+            className="quiz-progress"
+            role="progressbar"
+            aria-label="Quiz progress"
+            aria-valuenow={i}
+            aria-valuemax={prompts.length}
+            aria-valuetext={i + ' of ' + prompts.length + ' answered'}
+          >
+            {prompts.map((prompt, index) => (
+              <span key={prompt} className={index === i ? 'current' : index < i ? 'complete' : ''}>
+                {index < i && <TopicSketch index={categories[index]} />}
+              </span>
+            ))}
+          </div>
           <article
             className="question"
             onTouchStart={(e) => {
@@ -194,10 +209,13 @@ export default function Quiz() {
               }
             }}
           >
-            <p id="importance">How important is this to you?</p>
-            <h1 tabIndex={-1} ref={heading} aria-describedby="importance">
-              {prompts[i]}
-            </h1>
+            <div className="question-title">
+              <p id="importance">How important is this to you?</p>
+              <h1 tabIndex={-1} ref={heading} aria-describedby="importance">
+                {prompts[i]}
+              </h1>
+              <TopicSketch key={i} index={categories[i]} />
+            </div>
             <div className="stack">
               {['Very important', 'Somewhat important', 'Not a priority'].map((v, j) => (
                 <button className="answer" key={v} onClick={() => next(2 - j)}>

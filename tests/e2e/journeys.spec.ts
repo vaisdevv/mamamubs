@@ -72,6 +72,36 @@ test('interest quiz and sharing without a score', async ({ page }) => {
   await button(page, 'Share').click();
   await expect(page.getByLabel('Public link')).toHaveValue(/\/quiz$/);
 });
+test('quiz progress follows Back and a priorities poster downloads locally', async ({ page }) => {
+  const posts: string[] = [];
+  page.on('request', (request) => {
+    if (request.method() === 'POST') posts.push(request.url());
+  });
+  await page.goto('/quiz');
+  const progress = page.getByRole('progressbar', { name: 'Quiz progress' });
+  await expect(progress).toHaveAttribute('aria-valuenow', '0');
+  await button(page, 'Very important').click();
+  await expect(progress).toHaveAttribute('aria-valuenow', '1');
+  await button(page, 'Back').click();
+  await expect(progress).toHaveAttribute('aria-valuenow', '0');
+  for (let i = 0; i < 10; i++) {
+    await button(page, [0, 1, 6, 9].includes(i) ? 'Very important' : 'Not a priority').click();
+  }
+  await page.getByText('Preview my priorities poster').click();
+  const poster = page.getByRole('img', { name: 'My campus priorities — Wi-Fi and data, Campus updates' });
+  await expect(poster).toBeVisible();
+  await expect(poster).toHaveJSProperty('naturalWidth', 1080);
+  await expect(poster).toHaveJSProperty('naturalHeight', 1920);
+  await audit(page);
+  const download = page.waitForEvent('download');
+  await page.getByRole('link', { name: 'Save PNG' }).click();
+  const file = await download;
+  expect(file.suggestedFilename()).toBe('my-campus-priorities.png');
+  expect(await file.failure()).toBeNull();
+  await page.getByText('Close poster').click();
+  await expect(poster).toHaveCount(0);
+  expect(posts).toEqual([]);
+});
 test('topic links, filter history and the question form keep the student’s selection', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('link', { name: /In the lunch queue/ }).click();
@@ -115,6 +145,7 @@ test('keyboard quiz supports back, no preference and restart without a submissio
     await page.keyboard.press('Enter');
   }
   await expect(page.getByText(/No strong preference/)).toBeVisible();
+  await expect(page.getByText('Preview my priorities poster')).toHaveCount(0);
   await expect(page.getByRole('button', { name: /Send interest/ })).toHaveCount(0);
   await button(page, 'Start over').press('Enter');
   await expect(page.getByText('Question 1 of 10')).toBeVisible();

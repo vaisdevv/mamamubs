@@ -1,7 +1,9 @@
 import { ArrowUpRight } from 'lucide-react';
 import { topics } from './contracts';
 
-const moments = ['Between lectures', 'In the lunch queue', 'After class', 'Other'];
+const moments = ['Between lectures', 'In the lunch queue', 'After class', 'Around campus'];
+export type Topic = (typeof topics)[number];
+export const topicLabel = (topic: Topic) => (topic === 'Other' ? 'Campus updates' : topic);
 const sketches = [
   <>
     <path className="wash" d="M7 20Q32-3 57 20L34 49Q21 33 7 20" />
@@ -17,6 +19,10 @@ const sketches = [
     <path className="wash" d="M8 23 57 19 59 49 11 52Z" />
     <path d="m9 20 45-4q4 0 4 4l2 27q0 3-3 3L11 54q-4 0-4-3L5 24q0-4 4-4ZM20 18l1-8q8-3 18-2l3 9M26 18l1-4 8-1 1 4M7 33l21 2m10-1 20-6M28 32l9-1 1 8-9 1Z" />
     <path d="m12 43 .5 5 8-.5M50 8l3-5m2 8 5-2" />
+  </>,
+  <>
+    <path className="wash" d="M8 23 51 7v40L8 34Z" />
+    <path d="M8 21 50 6v41L8 35Zm10 18 6 15h9l-5-13M42 10v33m14-22 5-4m-4 11h5m-6 6 4 4" />
   </>,
 ];
 
@@ -37,7 +43,7 @@ export function TopicSketch({ index }: { index: number }) {
   );
 }
 
-export function TopicRoute({ results }: { results?: readonly (typeof topics)[number][] }) {
+export function TopicRoute({ results }: { results?: readonly Topic[] }) {
   return (
     <ul className="topic-route">
       {(results ?? topics.slice(0, 3)).map((topic) => {
@@ -45,12 +51,11 @@ export function TopicRoute({ results }: { results?: readonly (typeof topics)[num
         return (
           <li key={topic}>
             <a href={index === 3 ? '/meet#journal' : '/agenda?topic=' + index}>
-              <span className="station" aria-hidden="true" />
+              <TopicSketch index={index} />
               <span className="topic-title">
                 <span>{moments[index]}</span>
-                <strong>{index === 3 ? 'Campus updates' : topic}</strong>
+                <strong>{topicLabel(topic)}</strong>
               </span>
-              {index !== 3 && <TopicSketch index={index} />}
               <ArrowUpRight aria-hidden="true" />
             </a>
           </li>

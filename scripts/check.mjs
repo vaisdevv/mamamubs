@@ -73,6 +73,7 @@ const installAssets = [
 const install = installAssets.reduce((total, name) => total + bytes(readFileSync('public/' + name)), 0);
 const home = [
   'public/build/type.woff2',
+  'public/build/anton.woff2',
   'public/build/site.css',
   'public/voice.svg',
   'public/mark.svg',
