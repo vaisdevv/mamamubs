@@ -8,7 +8,7 @@ function shuffle() {
   }
   return deck;
 }
-export default function Game({ onShare }: { onShare: (s: string) => void }) {
+export default function Game({ onShare }: { onShare?: (s: string) => void }) {
   const [deck, deal] = useState(shuffle),
     [seen, set] = useState<number[]>([]),
     [solved, keep] = useState<number[]>([]),
@@ -57,7 +57,7 @@ export default function Game({ onShare }: { onShare: (s: string) => void }) {
         })}
       </div>
       <div className="row">
-        {solved.length === 12 && (
+        {solved.length === 12 && onShare && (
           <button
             className="btn"
             onClick={() => onShare('I matched all six Campus pairs in ' + turns + ' turns! 🍊')}

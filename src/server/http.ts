@@ -9,8 +9,8 @@ import { editorial } from './editorial';
 import { requestSchema } from '../schema';
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
-import { seasons, type Season, visible, permissions } from '../contracts';
-import { config, sign, equal, trusted, Denied, check } from './env';
+import { initial, seasons, type Season, type State, visible, permissions } from '../contracts';
+import { config, sign, equal, trusted, Denied, check, publicOnly } from './env';
 import { challenge, limit, snapshot, roomSnapshot, get, put, report } from './providers';
 import { dashboard, act } from './service';
 import { fixtureId } from './db';
@@ -52,6 +52,20 @@ async function failure(error: unknown) {
 }
 export async function state(req: NextRequest) {
   try {
+    if (publicOnly(req)) {
+      const site = initial();
+      return json({
+        ...site,
+        editorial: editorial(site.season, site.flags),
+        publicOnly: true,
+        local: false,
+        preview: false,
+        locked: false,
+        contacts: false,
+        writable: false,
+        csrf: '',
+      } satisfies State);
+    }
     trusted(req);
     const c = config(),
       device = read(req, 'device') || crypto.randomUUID();
@@ -196,6 +210,10 @@ export async function action(req: NextRequest) {
 }
 export async function page(req: NextRequest, html: string, gate: string, staff: boolean) {
   try {
+    if (publicOnly(req))
+      return new Response(html, {
+        headers: { 'Content-Type': 'text/html; charset=utf-8', ...privateHeaders },
+      });
     trusted(req);
     const c = config();
     const content = access(req) ? html : gate;
@@ -214,6 +232,7 @@ export async function page(req: NextRequest, html: string, gate: string, staff: 
 
 export async function room(req: NextRequest) {
   try {
+    if (publicOnly(req)) return json({ messages: [], live: null, chat: false });
     trusted(req);
     check(access(req), 401);
     const c = config();

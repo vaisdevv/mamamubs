@@ -21,5 +21,8 @@ jobs:
       - run: pnpm install --frozen-lockfile --ignore-scripts
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm verify
-      - run: APP_MODE=production pnpm build
+      - name: Build with the Vercel Production defaults
+        run: VERCEL=1 VERCEL_ENV=production pnpm build
+      - run: APP_MODE=production node scripts/check.mjs
+      - run: pnpm exec playwright test --config=playwright.production.config.ts
       - run: pnpm licenses list --json > licenses.json

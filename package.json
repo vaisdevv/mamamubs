@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "packageManager": "pnpm@12.31.0",
   "engines": {
-    "node": ">=24.13.0"
+    "node": "^24.13.0"
   },
   "scripts": {
     "assets": "tsx scripts/assets.tsx && tailwindcss -i src/style.css -o public/build/site.css --minify",

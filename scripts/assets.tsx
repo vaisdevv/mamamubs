@@ -1,4 +1,6 @@
 import '../src/server/editorial';
+import { deploymentMode } from '../src/server/deployment.mjs';
+import { missingServices } from '../src/server/env';
 import { requestSchema } from '../src/schema';
 import { build } from 'esbuild';
 import { mkdirSync, writeFileSync, copyFileSync, readdirSync, unlinkSync } from 'node:fs';
@@ -7,10 +9,14 @@ import { paths } from '../src/contracts';
 import { App } from '../src/App';
 import { z } from 'zod';
 async function generate() {
+  const prod = deploymentMode() === 'production';
+  if (process.env.VERCEL_ENV === 'production') {
+    const missing = missingServices();
+    if (missing.length) console.warn('Public site only. Missing server settings:', missing.join(', '));
+  }
   for (const d of ['.generated', 'public/build']) mkdirSync(d, { recursive: true });
   for (const file of readdirSync('public/build'))
     if (/^[\w-]+\.js$/.test(file)) unlinkSync('public/build/' + file);
-  const prod = process.env.APP_MODE === 'production' || process.env.VERCEL_ENV === 'production';
   const result = await build({
     entryPoints: { app: 'src/browser.tsx' },
     bundle: true,

@@ -6,7 +6,7 @@ This guide is for the developer. The owner reports a Supabase project has been c
 
 ## 1. Rehearse locally
 
-Install Git, Node 24.13+ and pnpm 12.31.0. Use a clean checkout. Run pnpm install --frozen-lockfile --ignore-scripts, pnpm exec playwright install chromium, pnpm verify. No environment file is needed. Use pnpm start, then http://127.0.0.1:3000 and /staff. A local role button is a fixture. Restarting empties this in-memory database.
+Install Git, Node 24.x from 24.13 onwards and pnpm 12.31.0. Use a clean checkout. Run pnpm install --frozen-lockfile --ignore-scripts, pnpm exec playwright install chromium, pnpm verify. No environment file is needed. Use pnpm start, then http://127.0.0.1:3000 and /staff. A local role button is a fixture. Restarting empties this in-memory database.
 
 For a local private walkthrough, start another shell with APP_MODE set to preview and PREVIEW_CODE set through your local secret manager. Use a random value of at least 16 characters. Set PREVIEW_EXTRAS to true to see the sample event, quiz activities and kit. Keep SITE_ORIGIN and all provider variables absent. Run pnpm build then pnpm start. Use one private browser and one fresh browser to check the gate. Stop the server and clear the preview variables afterwards. Never tunnel or expose local mode. Playwright creates its own temporary codes and two servers.
 
@@ -63,11 +63,17 @@ Require exactly one insert. For removal set active false for the exact UUID, rev
 
 ## 5. Configure providers and variables
 
+Leave Vercel system variables enabled. The asset builder, final release check and request handlers use the same deployment mode. Leave APP_MODE unset on Vercel or match the environment exactly. Keep PREVIEW_CODE, enabled PREVIEW_EXTRAS and enabled LOCAL_CONTACT_DEMO out of Production. A conflict aborts asset generation before Next.js starts.
+
+When required service settings are missing in Vercel Production, the pre-campaign site serves bundled public content only. SITE_ORIGIN takes precedence. Without it, only the Vercel project production host and the deployment host are accepted. Pages are marked noindex and no-store. No local roles, demo database, session cookies, staff data, messages or writes are available. Preview still requires the private gate and its own providers. A provider outage or invalid credentials on a fully configured deployment do not switch to local storage.
+
+Check the homepage and /api/state alongside /api/health. A publicOnly response means the public site is available with connected features paused. Supply the missing settings listed by the build and redeploy. Verify the configured domain and staff and submission controls separately before enabling them.
+
 Use Vercel Settings → Environment Variables, explicitly scoped to the right project and branch. Only the Supabase URL and publishable key use NEXT_PUBLIC. Those values are public configuration. Never put a privileged key there. Client-visible challenge site keys are returned by the server. Set build-time and runtime environments consistently and redeploy after changes.
 
 |Name|Value and source|
 |---|---|
-|APP_MODE|preview on the review branch, production on the release project. local only on loopback.|
+|APP_MODE|Defaults to the Vercel Production or Preview target. For explicit settings use production or preview respectively. Use local only on loopback.|
 |SITE_ORIGIN|Exact stable HTTPS alias including scheme with no path or trailing slash. Other hosts are denied.|
 |SESSION_SECRET|Fresh high-entropy server signing material from the environment vault, at least 32 characters. Rotation invalidates cookies.|
 |PREVIEW_CODE|Review only. Random shared secret of 16–128 characters. Use a separate private channel, rotate after review. Remove entirely in production.|

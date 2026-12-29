@@ -320,7 +320,7 @@ function Bubble({ m, links }: { m: Room['messages'][number]; links: Map<string, 
 }
 export default function Chat() {
   const { s } = useSite(),
-    { data, error, refresh } = useRoom();
+    { data, error, refresh } = useRoom(!s.publicOnly);
   const [joined, join] = useState(() => {
     try {
       return sessionStorage.getItem('room') === 'yes';
@@ -335,7 +335,7 @@ export default function Chat() {
   const links = references(s);
   const entries = (data?.messages || []).filter((m) => !questions || m.topic === 'Q&A');
   const live = data ? data.live : s.broadcast;
-  const open = data?.chat ?? s.flags.chat;
+  const open = !s.publicOnly && (data?.chat ?? s.flags.chat);
   return (
     <div className="room">
       <div className="room-head between">
@@ -372,10 +372,14 @@ export default function Chat() {
       {gaming && (
         <Suspense fallback={<p>Opening game…</p>}>
           <Game
-            onShare={(v) => {
-              share(v);
-              play(false);
-            }}
+            onShare={
+              open && s.writable
+                ? (v) => {
+                    share(v);
+                    play(false);
+                  }
+                : undefined
+            }
           />
         </Suspense>
       )}

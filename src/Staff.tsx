@@ -214,6 +214,17 @@ export default function Staff() {
   const [active, select] = useState('');
   const [queue, filter] = useState('All');
   const [studio, open] = useState(false);
+  if (s.publicOnly)
+    return (
+      <div className="narrow">
+        <Heading eyebrow="Team" sub="Staff sign-in is temporarily unavailable.">
+          Sign in
+        </Heading>
+        <a className="textlink" href="/">
+          Back to Home
+        </a>
+      </div>
+    );
   if (!t) return <Login />;
   const { views } = permissions(t.role),
     current = views.find((v) => v === active) || views[0];

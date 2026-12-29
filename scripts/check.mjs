@@ -1,6 +1,8 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { gzipSync } from 'node:zlib';
+import { deploymentMode } from '../src/server/deployment.mjs';
+const mode = deploymentMode();
 const read = (p) => readFileSync(p, 'utf8');
 function assert(test, reason) {
   if (!test) throw Error(reason);
@@ -38,13 +40,7 @@ for (const a of assets) {
   if (a.endsWith('.js')) assert(!secret.test(read('public/build/' + a)), 'browser secret');
 }
 const pages = JSON.parse(read('.generated/pages.json'));
-if (process.env.APP_MODE === 'production' || process.env.VERCEL_ENV === 'production') {
-  assert(
-    process.env.APP_MODE === 'production' &&
-      !process.env.PREVIEW_CODE &&
-      process.env.LOCAL_CONTACT_DEMO !== 'true',
-    'Invalid production mode',
-  );
+if (mode === 'production') {
   assert(
     !JSON.stringify(pages).includes('Sample fixture') &&
       !assets.some(

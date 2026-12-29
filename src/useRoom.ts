@@ -1,6 +1,6 @@
 import { useEffect, useState, useRef, useCallback } from 'react';
 import { pollingDelay, type Room } from './community';
-export function useRoom() {
+export function useRoom(enabled = true) {
   const [data, set] = useState<Room>(),
     [error, fail] = useState(false);
   const tag = useRef(''),
@@ -38,6 +38,7 @@ export function useRoom() {
     }
   }, []);
   useEffect(() => {
+    if (!enabled) return;
     let stopped = false,
       timer: ReturnType<typeof setTimeout>;
     async function tick() {
@@ -64,6 +65,6 @@ export function useRoom() {
       document.removeEventListener('visibilitychange', tick);
       window.removeEventListener('online', tick);
     };
-  }, [refresh]);
+  }, [enabled, refresh]);
   return { data, error, refresh };
 }

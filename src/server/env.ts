@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { randomBytes, createHmac, timingSafeEqual } from 'node:crypto';
+import { deploymentMode } from './deployment.mjs';
 const random = globalThis as typeof globalThis & { devSecret?: string };
 const required = z.string().min(1);
 const https = z.url({ protocol: /^https$/ });
@@ -18,12 +19,31 @@ const providers = z.object({
   TURNSTILE_SECRET_KEY: required,
   SENTRY_DSN: https,
 });
+const serviceKeys = [...providers.keyof().options, 'SESSION_SECRET'];
+export function missingServices() {
+  return serviceKeys.filter((key) => !process.env[key]?.trim());
+}
+
+// Only the public handlers may use the bundled site without server credentials.
+// Never trust a request header to supply the expected host.
+export function publicOnly(req: Request) {
+  const env = process.env;
+  if (env.VERCEL_ENV !== 'production' || deploymentMode() !== 'production' || !missingServices().length)
+    return false;
+  const hosts = env.SITE_ORIGIN
+    ? [new URL(https.parse(env.SITE_ORIGIN)).host]
+    : [env.VERCEL_PROJECT_PRODUCTION_URL, env.VERCEL_URL];
+  const host = req.headers.get('host');
+  check(host && hosts.includes(host));
+  return true;
+}
+
 export function config() {
   const env = process.env;
-  const mode = z.enum(['local', 'preview', 'production']).parse(env.APP_MODE || 'local');
-  const local = !env.VERCEL && !env.SITE_ORIGIN && mode !== 'production';
-  if ((!local && mode === 'local') || (env.VERCEL_ENV === 'production' && mode !== 'production'))
-    throw Error('unsafe environment');
+  const mode = deploymentMode();
+  const local = !env.VERCEL && !env.VERCEL_ENV && !env.SITE_ORIGIN && mode !== 'production';
+  if (!local && mode === 'local') throw Error('unsafe environment');
+  if (!local && missingServices().length) throw new Denied(503);
   const preview = mode === 'preview';
   const remote = local ? null : providers.parse(env);
   return {

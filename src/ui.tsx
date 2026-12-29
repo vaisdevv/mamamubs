@@ -39,7 +39,7 @@ export function Share({ href, label }: { href: string; label: string }) {
       </button>
       {open && (
         <div className="shareBox">
-          {s.flags.chat && href !== '/chat' && (
+          {s.flags.chat && !s.publicOnly && href !== '/chat' && (
             <a className="textlink" href={'/chat?ref=' + encodeURIComponent(href)}>
               Discuss in chat
             </a>

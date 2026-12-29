@@ -23,7 +23,9 @@ const config: NextConfig = {
           'X-Frame-Options': 'DENY',
           'Strict-Transport-Security': 'max-age=31536000',
           'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=()',
-          ...(process.env.APP_MODE === 'preview' ? { 'X-Robots-Tag': 'noindex, nofollow, noarchive' } : {}),
+          ...(process.env.APP_MODE === 'preview' || process.env.VERCEL_ENV === 'preview'
+            ? { 'X-Robots-Tag': 'noindex, nofollow, noarchive' }
+            : {}),
         }).map(([key, value]) => ({ key, value })),
       },
       {

@@ -107,6 +107,7 @@ export type Team = {
   feedback: { comment: string; page: string; season: string }[];
 };
 export type State = Snapshot & {
+  publicOnly?: boolean;
   editorial?: import('./server/editorial').Editorial;
   csrf: string;
   preview: boolean;
