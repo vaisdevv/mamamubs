@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Download, Image as ImageIcon, Share2 } from 'lucide-react';
+import { Download, Image as ImageIcon, Share2 } from './icons';
 import { topicLabel, type Topic } from './Topics';
 
 // Only the public topic names go into the artwork. Never embed a page URL or raw answers.

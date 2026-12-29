@@ -1,4 +1,4 @@
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight } from './icons';
 import { topics } from './contracts';
 
 const moments = ['Between lectures', 'In the lunch queue', 'After class', 'Around campus'];

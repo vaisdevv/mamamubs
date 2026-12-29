@@ -32,7 +32,9 @@ test('guest chat, referenced question, moderation, reactions and removal', async
   await button(page, 'Enter as a guest').click();
   await expect(page.getByLabel('Link to a page or post')).toHaveValue('/agenda?topic=0');
   await button(page, 'Add emoji').click();
-  await button(page, '🫶').click();
+  await expect(page.locator('.stickers svg[data-art]')).toHaveCount(12);
+  await button(page, 'Heart hands').click();
+  await expect(page.locator('#chat-body')).toHaveValue('🫶');
   await page.locator('.composer').getByRole('button', { name: 'Q&A' }).click();
   await page.locator('#chat-body').fill('Where can we study together? 🫶');
   await button(page, 'Send to chat').click();
@@ -51,6 +53,7 @@ test('guest chat, referenced question, moderation, reactions and removal', async
   await expect(page.getByText('Where can we study together? 🫶')).toBeVisible();
   await expect(page.locator('.bubble a')).toHaveAttribute('href', '/agenda?topic=0');
   await expect(page.getByText('Check the discussion board.')).toBeVisible();
+  await expect(page.locator('.bubble .reactions svg[data-art]')).toHaveCount(5);
   await clean(page);
   await button(page, 'Love 0').click();
   await expect(button(page, 'Love 0')).toHaveAttribute('aria-pressed', 'true');
@@ -145,6 +148,10 @@ test('install menu, actual icons, offline fallback and safe cache', async ({ pag
   await button(page, 'Play').click();
   await button(page, 'Card 1').click();
   await expect(page.locator('.flipped')).toHaveCount(1);
+  await expect(page.locator('.flipped')).toHaveAccessibleName(
+    /^Card 1 (Orange|Megaphone|Headphones|Campus bus|Graduation|Books)$/,
+  );
+  await expect(page.locator('.deck svg[data-art="Card back"]')).toHaveCount(11);
   await clean(page);
   await page.goto('/staff');
   const urls = await page.evaluate(async () =>

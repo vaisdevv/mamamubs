@@ -1,6 +1,6 @@
 import { Day, Schedule } from './Later';
 import { lazy, Suspense, useState } from 'react';
-import { MoveRight, Check } from 'lucide-react';
+import { MoveRight, Check } from './icons';
 import { useSite, Heading, Fields, Empty, Share } from './ui';
 import { visible, topics } from './contracts';
 import { Submission } from './Public';

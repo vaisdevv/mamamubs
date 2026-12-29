@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Heading, Share } from '../ui';
 import { Submission } from '../Public';
+import { VenuePlan } from './VenuePlan';
 export function EventPreview() {
   const [map, toggle] = useState(false);
   return (
@@ -13,17 +14,7 @@ export function EventPreview() {
       </button>
       <article className="panel">
         <h2>Sample listening meet-up</h2>
-        {map ? (
-          <svg viewBox="0 0 400 160" role="img" aria-label="Sample venue plan">
-            <path d="M0 100H400M128 0V160M250 0V160" stroke="#aaa" strokeWidth="20" />
-            <circle cx="125" cy="100" r="18" fill="#ff822d" />
-            <text x="150" y="70" fill="currentColor">
-              Sample venue
-            </text>
-          </svg>
-        ) : (
-          <p>Sample venue · No confirmed date</p>
-        )}
+        {map ? <VenuePlan /> : <p>Sample venue · No confirmed date</p>}
         <Share href="/events" label="Sample event" />
       </article>
       <Submission kind="visit" />

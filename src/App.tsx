@@ -12,7 +12,7 @@ import {
   MoveRight,
   MessagesSquare,
   Zap,
-} from 'lucide-react';
+} from './icons';
 import { initial, visible, type Path, type State, seasons, type Season } from './contracts';
 import { Context, Fields, title, type Command } from './ui';
 import { Public } from './Public';

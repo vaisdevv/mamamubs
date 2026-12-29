@@ -1,7 +1,9 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { NextRequest } from 'next/server';
+import { getRedis } from '../../lib/redis';
 import { deploymentMode } from '../../src/server/deployment.mjs';
 import { config, publicOnly, trusted } from '../../src/server/env';
+import { redis } from '../../src/server/providers';
 
 const host = 'site.invalid';
 const request = (name = host) => new NextRequest('https://' + name, { headers: { host: name } });
@@ -69,6 +71,23 @@ it('keeps preview private and refuses to use local services on a host', () => {
   expect(config().local).toBe(true);
 });
 
+it('keeps local requests in memory even with Upstash configured', () => {
+  vi.stubEnv('VERCEL', undefined);
+  vi.stubEnv('VERCEL_ENV', undefined);
+  vi.stubEnv('UPSTASH_REDIS_REST_URL', 'https://cache.invalid');
+  vi.stubEnv('UPSTASH_REDIS_REST_TOKEN', crypto.randomUUID());
+  expect(redis()).toBeNull();
+});
+
+it('requires an explicit HTTPS endpoint and token for the Redis client', () => {
+  vi.stubEnv('UPSTASH_REDIS_REST_URL', 'http://cache.invalid');
+  vi.stubEnv('UPSTASH_REDIS_REST_TOKEN', crypto.randomUUID());
+  expect(getRedis).toThrow('UPSTASH_REDIS_REST_URL');
+  vi.stubEnv('UPSTASH_REDIS_REST_URL', 'https://cache.invalid');
+  vi.stubEnv('UPSTASH_REDIS_REST_TOKEN', undefined);
+  expect(getRedis).toThrow('UPSTASH_REDIS_REST_TOKEN');
+});
+
 it('uses the normal hosted services and exact origin when fully configured', () => {
   for (const [key, value] of Object.entries({
     SITE_ORIGIN: 'https://' + host,
@@ -87,6 +106,7 @@ it('uses the normal hosted services and exact origin when fully configured', () 
     vi.stubEnv(key, value);
   expect(publicOnly(request())).toBe(false);
   expect(config()).toMatchObject({ local: false, preview: false, writable: false, campaign: false });
+  expect(redis() === getRedis()).toBe(true);
   expect(trusted(request())).toBe('https://' + host);
   expect(() => trusted(request('other.invalid'))).toThrow();
   vi.stubEnv('VERCEL_ENV', 'preview');

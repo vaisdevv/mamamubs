@@ -13,14 +13,29 @@ import {
   ShieldCheck,
   Smile,
   UserRound,
-} from 'lucide-react';
+} from './icons';
 import { useSite, Fields, Empty } from './ui';
 import { topics } from './contracts';
 import { references, symbols, meanings, type Room, type Emoji } from './community';
 import { useRoom } from './useRoom';
+import { Artwork, type ArtworkName } from './Artwork';
 const Viewer = lazy(() => import('./Viewer'));
 const Game = lazy(() => import('./Game'));
-const stickers = ['❤️', '😂', '🙌', '🔥', '🤗', '👏', '💡', '🎉', '🤝', '✨', '🎓', '🫶'];
+// Preserve plain-text chat and the existing reaction keys across clients.
+const stickers = {
+  '❤️': 'Love',
+  '😂': 'Funny',
+  '🙌': 'Hands up',
+  '🔥': 'Fire',
+  '🤗': 'Hug',
+  '👏': 'Applause',
+  '💡': 'Good idea',
+  '🎉': 'Celebrate',
+  '🤝': 'Handshake',
+  '✨': 'Sparkle',
+  '🎓': 'Graduation',
+  '🫶': 'Heart hands',
+} as const satisfies Record<string, ArtworkName>;
 function Welcome({ onEnter, editing }: { onEnter: () => void; editing: boolean }) {
   const { s, busy, send } = useSite();
   const demo = s.profilePolicy === 'demo';
@@ -204,16 +219,18 @@ function Composer({ initial, links }: { initial: string; links: Map<string, stri
       />
       {menu === 'emoji' && (
         <div className="stickers">
-          {stickers.map((v) => (
+          {Object.entries(stickers).map(([v, name]) => (
             <button
               type="button"
+              aria-label={name}
+              title={name}
               key={v}
               onClick={() => {
                 if (body.length + v.length <= 360) type(body + v);
                 textarea.current?.focus();
               }}
             >
-              {v}
+              <Artwork name={name} />
             </button>
           ))}
         </div>
@@ -268,7 +285,9 @@ function Bubble({ m, links }: { m: Room['messages'][number]; links: Map<string, 
   return (
     <article className="bubble">
       <header className="row">
-        <span className="avatar">{m.alias.slice(0, 2)}</span>
+        <span className="avatar" aria-hidden="true">
+          {m.alias.slice(0, 2)}
+        </span>
         <b>Student {m.alias}</b>
         {m.topic === 'Q&A' && <strong className="badge">Q&amp;A</strong>}
         <time dateTime={m.created_at}>
@@ -303,6 +322,7 @@ function Bubble({ m, links }: { m: Room['messages'][number]; links: Map<string, 
               className="soft"
               key={v}
               aria-label={meanings[i] + ' ' + score}
+              title={meanings[i]}
               disabled={!s.writable || busy || !!pressed[v]}
               aria-pressed={!!pressed[v]}
               onClick={async () => {
@@ -310,7 +330,8 @@ function Bubble({ m, links }: { m: Room['messages'][number]; links: Map<string, 
                   choose((old) => ({ ...old, [v]: 1 }));
               }}
             >
-              {v} {score || ''}
+              <Artwork name={stickers[v]} />
+              {score || null}
             </button>
           );
         })}

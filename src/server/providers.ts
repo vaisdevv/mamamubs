@@ -1,10 +1,9 @@
-import { Redis } from '@upstash/redis';
+import { getRedis } from '../../lib/redis';
 import { config, check } from './env';
 import { publicSnapshot } from '../community';
 import { initial, type Snapshot } from '../contracts';
 const g = globalThis as typeof globalThis & {
   cache?: Map<string, { expires: number; value: unknown }>;
-  redis?: Redis;
 };
 const memory = (g.cache ??= new Map());
 export function localValue<T>(key: string, init: T, seconds: number): T {
@@ -15,15 +14,7 @@ export function localValue<T>(key: string, init: T, seconds: number): T {
   return init;
 }
 export function redis() {
-  const c = config().remote;
-  return c
-    ? (g.redis ??= new Redis({
-        url: c.UPSTASH_REDIS_REST_URL,
-        token: c.UPSTASH_REDIS_REST_TOKEN,
-        retry: false,
-        enableTelemetry: false,
-      }))
-    : null;
+  return config().remote ? getRedis() : null;
 }
 export async function get<T>(key: string): Promise<T | null> {
   const r = redis();

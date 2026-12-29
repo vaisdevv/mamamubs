@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Play, Radio } from 'lucide-react';
+import { Play, Radio } from './icons';
 import type { Broadcast } from './community';
 import { useSite } from './ui';
 import { signal, describe, connected } from './media';

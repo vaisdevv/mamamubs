@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Camera, Mic, MicOff, Video, VideoOff, Radio, Square } from 'lucide-react';
+import { Camera, Mic, MicOff, Video, VideoOff, Radio, Square } from './icons';
 import { useSite } from './ui';
 import { useRoom } from './useRoom';
 import { describe, signal, connected, sendTracks } from './media';

@@ -10,7 +10,7 @@ import {
   MapPin,
   Check,
   PenLine,
-} from 'lucide-react';
+} from './icons';
 import { topics, visible, type Item } from './contracts';
 import { Heading, useSite, Share, Fields, Empty } from './ui';
 import { Activity } from './activity';

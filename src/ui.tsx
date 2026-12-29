@@ -1,6 +1,6 @@
 import { createContext, useContext, useRef, useState, type FormEvent } from 'react';
 import type { Action, Path, State } from './contracts';
-import { Share2, Copy, Check } from 'lucide-react';
+import { ArrowUpRight, Share2, Copy, Check } from './icons';
 export type Command = Action extends infer T ? (T extends { key: string } ? Omit<T, 'key'> : T) : never;
 export const Context = createContext<{
   s: State;
@@ -73,7 +73,7 @@ export function Share({ href, label }: { href: string; label: string }) {
             target="_blank"
             href={'https://wa.me/?text=' + encodeURIComponent(label + ' ' + url)}
           >
-            WhatsApp ↗
+            WhatsApp <ArrowUpRight size={16} />
           </a>
         </div>
       )}

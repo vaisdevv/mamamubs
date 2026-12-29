@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
-const cards = ['🍊', '🧡', '🎧', '🚌', '🎓', '📚'];
+import { Artwork } from './Artwork';
+const cards = ['Orange', 'Megaphone', 'Headphones', 'Campus bus', 'Graduation', 'Books'] as const;
 function shuffle() {
   const deck = [...cards, ...cards];
   for (let i = deck.length - 1; i > 0; i--) {
@@ -48,10 +49,11 @@ export default function Game({ onShare }: { onShare?: (s: string) => void }) {
               key={i}
               aria-label={'Card ' + (i + 1) + (open ? ' ' + c : '')}
               className={open ? 'flipped' : ''}
+              data-matched={solved.includes(i) || undefined}
               aria-pressed={open}
               onClick={() => flip(i)}
             >
-              {open ? c : '?'}
+              <Artwork name={open ? c : 'Card back'} />
             </button>
           );
         })}
@@ -60,7 +62,7 @@ export default function Game({ onShare }: { onShare?: (s: string) => void }) {
         {solved.length === 12 && onShare && (
           <button
             className="btn"
-            onClick={() => onShare('I matched all six Campus pairs in ' + turns + ' turns! 🍊')}
+            onClick={() => onShare('I matched all six Campus pairs in ' + turns + ' turns!')}
           >
             Share score in chat
           </button>

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, MoveRight } from 'lucide-react';
+import { ArrowLeft, MoveRight } from './icons';
 import { useSite, Share, Empty } from './ui';
 import { TopicRoute, TopicSketch } from './Topics';
 import { PrioritiesPoster } from './PrioritiesPoster';
